@@ -175,3 +175,6 @@ fi
 
 eval "$(direnv hook zsh)"
 eval "$(starship init zsh)"
+
+# Pi
+export PATH="/home/lukas/.pi/agent/bin:$PATH"
