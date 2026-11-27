@@ -14,3 +14,4 @@ GloVe
 FastText
 CBOW
 co-occurence
+SWEs
