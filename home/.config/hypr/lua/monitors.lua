@@ -1,5 +1,5 @@
--- Fallback for monitors not configured below
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+-- Mirror the internal panel on monitors without an explicit rule
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1, mirror = "eDP-1" })
 
 -- T495s internal panel
 hl.monitor({ output = "eDP-1", mode = "1920x1080@60", position = "0x0", scale = 1 })
