@@ -20,6 +20,15 @@ Check default font using `fc-match`
 Use cliphist as clipboard manager, neovim is setup to copy/paste on `leader[yp]`
 Open the clipboard history with `Super+v`
 
+## Logging out
+
+Save your work, then run this command from the Hyprland session to quit the compositor:
+
+```bash
+hyprctl dispatch 'hl.dsp.exit()'
+```
+
+With the Lua configuration, `hyprctl dispatch` takes a Lua dispatcher expression.
 
 ## Lockscreen
 
