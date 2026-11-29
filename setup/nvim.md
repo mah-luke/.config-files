@@ -22,20 +22,26 @@ Sidekick or inline suggestions.
    and press `U` to update installed tools. Once LTeX+ is working, you can
    uninstall the old `ltex-ls` entry in Mason; the same dictionaries still apply.
 
+The maintained Obsidian plugin uses `:Obsidian` subcommands, such as
+`:Obsidian quick_switch` and `:Obsidian today`, instead of commands like
+`:ObsidianQuickSwitch`.
+
 ## Jupyter setup
 
 ### System dependencies
 
 - Arch: `imagemagick` for image rendering, `python-pynvim` for the Neovim
   Python provider, `python-cairosvg` for SVG, and `jupyter-console` and
-  `python-ipykernel` for the console and Python kernel. Install `python-plotly`
-  if you render Plotly figures.
+  `python-ipykernel` for the console and Python kernel. Add `jupyter-nbformat`
+  to import and export notebook output, or `python-plotly` for Plotly figures.
 - AUR: `python-jupytext` for notebook conversion, `python-pnglatex` for LaTeX
   output, and `python-kaleido-bin` plus a compatible Chrome/Chromium
   installation if you need static Plotly exports.
 
 Run `:UpdateRemotePlugins` and restart Neovim after installing the Python
-provider if Molten commands aren't registered.
+provider if Molten commands aren't registered. To use a virtual environment
+for Molten, pass its interpreter with
+`nvim --cmd "let g:python3_host_prog = '/path/to/venv/bin/python'"`.
 
 See [reddit](https://www.reddit.com/r/neovim/comments/17ynpg2/how_to_edit_jupyter_notebooks_in_neovim_with_very/).
 
