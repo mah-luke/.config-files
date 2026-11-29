@@ -84,12 +84,14 @@ to install the configured plugins once TPM is present. See the
 
 ## 4. Set up the editor and PDF viewer
 
-- **Neovim:** Install Neovim and open `nvim` with network access for the first
-  launch. The [config](../home/.config/nvim/) clones lazy.nvim with Git if
+- **Neovim:** Install Neovim 0.12 or newer and the
+  [editor dependencies](nvim.md#editor-dependencies). Open `nvim` with network
+  access for the first launch. The [config](../home/.config/nvim/) clones lazy.nvim with Git if
   needed and loads its plugin specs. Use `:Lazy` to check plugins and
   `:Mason` to check language tools. For notebooks and the optional Rust REPL,
   follow the [Neovim setup notes](nvim.md).
-- **LTeX:** The Mason config includes `ltex-ls`. Open a Markdown or TeX
+- **LTeX+:** The Mason config installs `ltex-ls-plus` in place of the
+  archived `ltex-ls`. Once installation finishes, reopen a Markdown or TeX
   file and use `:LspInfo` to check whether LTeX attached. The
   `ltex_extra.nvim` config loads `en-US` and `de-AT` data from
   [`~/.config/ltex`](../home/.config/ltex/); this checkout supplies an
@@ -121,3 +123,25 @@ to install the configured plugins once TPM is present. See the
 - **Other tools:** [Podman](podman.md), [Twingate](twingate.md), and
   [university VPN](uni-vpn.sh) and [mail](tu_mail.md) have separate setup
   notes and are not required to start the desktop.
+
+## 6. Keep packages and plugins current
+
+The repo does not pin the installed versions. Update on the machine that runs the
+dotfiles, then check the affected config against the new version:
+
+- **Arch packages:** Review [Arch news](https://archlinux.org/news/) before a
+  full `sudo pacman -Syu`; if you use Paru for AUR packages, use `paru -Syu`
+  instead and review the AUR build changes. The [Arch package index](https://archlinux.org/packages/)
+  and [AUR](https://aur.archlinux.org/) are the sources for package names in these guides.
+- **Zsh:** Oh My Zsh updates itself on its configured schedule; run `omz update`
+  to update it manually. It does not update the three separately cloned plugins
+  in [the setup script](oh-my-zsh.sh); review their upstream changes and run
+  `git pull --ff-only` in each clone under `${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins`.
+- **tmux:** Update the packaged TPM via the AUR, then use **Ctrl+Space**, **Shift+U**
+  and select `all` to update the installed [TPM plugins](https://github.com/tmux-plugins/tpm#key-bindings).
+- **Neovim:** Follow the [editor update steps](nvim.md#updating) for plugins,
+  parsers, and language tools.
+
+When reviewing the repo, read the release notes for the upstreams named in the
+plugin specs and app configs; change the dotfiles for compatibility or package
+name changes, not for version bumps already handled by these managers.

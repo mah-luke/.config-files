@@ -260,7 +260,12 @@ return {
             vim.api.nvim_set_hl(0, "MoltenCell", { bg = "" })
 
             vim.keymap.set("n", "<localleader>mi", ":MoltenInit<CR>", { desc = "Initialize Molten", silent = true })
-            vim.keymap.set("n", "<localleader>iR", ":MoltenInit ir<CR>", { desc = "Initialize Molten for R", silent = true })
+            vim.keymap.set(
+                "n",
+                "<localleader>iR",
+                ":MoltenInit ir<CR>",
+                { desc = "Initialize Molten for R", silent = true }
+            )
             vim.keymap.set("n", "<localleader>ir", function()
                 vim.cmd("MoltenInit rust")
             end, { desc = "Initialize Molten for Rust", silent = true })
@@ -348,6 +353,11 @@ return {
                 end,
             })
 
+            local function molten_initialized()
+                local ok, status = pcall(require("molten.status").initialized)
+                return ok and status == "Molten"
+            end
+
             -- change the configuration when editing a python file
             vim.api.nvim_create_autocmd("BufEnter", {
                 pattern = "*.py",
@@ -355,7 +365,7 @@ return {
                     if string.match(e.file, ".otter.") then
                         return
                     end
-                    if require("molten.status").initialized() == "Molten" then
+                    if molten_initialized() then
                         vim.fn.MoltenUpdateOption("molten_virt_lines_off_by_1", false)
                         vim.fn.MoltenUpdateOption("molten_virt_text_output", false)
                     end
@@ -366,7 +376,7 @@ return {
             vim.api.nvim_create_autocmd("BufEnter", {
                 pattern = { "*.qmd", "*.md", "*.ipynb" },
                 callback = function()
-                    if require("molten.status").initialized() == "Molten" then
+                    if molten_initialized() then
                         vim.fn.MoltenUpdateOption("molten_virt_lines_off_by_1", true)
                         vim.fn.MoltenUpdateOption("molten_virt_text_output", true)
                     end
@@ -378,7 +388,10 @@ return {
             -- falls back to a kernel that matches the name of the active venv (if any)
             local imb = function(e) -- init molten buffer
                 vim.schedule(function()
-                    local kernels = vim.fn.MoltenAvailableKernels()
+                    local ok, kernels = pcall(vim.fn.MoltenAvailableKernels)
+                    if not ok then
+                        return
+                    end
                     -- local try_kernel_name = function()
                     --     local metadata = vim.json.decode(io.open(e.file, "r"):read("a"))["metadata"]
                     --     return metadata.kernelspec.name

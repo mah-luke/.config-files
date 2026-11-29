@@ -1,25 +1,41 @@
 # Nvim configuration & setup
 
+## Editor dependencies
 
-## jupyter setup
+- Neovim 0.12 or newer, Git, curl, tar, unzip, a C compiler, make, and
+  `tree-sitter-cli` 0.26.1 or newer for plugins and parsers.
+- Node.js and Yarn for the Markdown preview build and Node-based language tools.
 
-### System dependencies:
+Open a file to load the Mason config and start installing missing tools. In
+`:Mason`, wait for the tools you need, then reopen the file to attach its LSP.
+Open a source file and use `:LspCopilotSignIn` to authenticate Copilot if you use
+Sidekick or inline suggestions.
 
-Pacman dependencies:
-* imagemagick: image.nvim
-* python-pynvim: python provider
-* python-cairosvg: render transparent svgs
-* jupyter: jupyter kernel
+## Updating
 
+1. Run `:Lazy update` and restart Neovim. If you are upgrading from the old
+   Tree-sitter config, run `:Lazy clean` to remove the archived Playground
+   plugin; use `:InspectTree` and `:EditQuery` instead. Incremental selection
+   uses Neovim's built-in node mappings (`an`, `in`, `]n`, `[n`).
+2. Run `:TSUpdate` to match installed parsers to nvim-treesitter.
+3. Run `:MasonUpdate` to refresh the package registry, then open `:Mason`
+   and press `U` to update installed tools. Once LTeX+ is working, you can
+   uninstall the old `ltex-ls` entry in Mason; the same dictionaries still apply.
 
-AUR dependencies:
-* python-jupytext: notebook <-> py conversion
-* python-pnglatex: render latex
-* python-plotly: plotting
-* python-kaleido: plotting
+## Jupyter setup
 
-Beware of the requirement for magick (the luarocks package) requires lua51
+### System dependencies
 
+- Arch: `imagemagick` for image rendering, `python-pynvim` for the Neovim
+  Python provider, `python-cairosvg` for SVG, and `jupyter-console` and
+  `python-ipykernel` for the console and Python kernel. Install `python-plotly`
+  if you render Plotly figures.
+- AUR: `python-jupytext` for notebook conversion, `python-pnglatex` for LaTeX
+  output, and `python-kaleido-bin` plus a compatible Chrome/Chromium
+  installation if you need static Plotly exports.
+
+Run `:UpdateRemotePlugins` and restart Neovim after installing the Python
+provider if Molten commands aren't registered.
 
 See [reddit](https://www.reddit.com/r/neovim/comments/17ynpg2/how_to_edit_jupyter_notebooks_in_neovim_with_very/).
 

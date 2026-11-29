@@ -1,143 +1,145 @@
--- Treesitter
--- https://github.com/nvim-treesitter/nvim-treesitter
+local parsers = {
+    "bash",
+    "comment",
+    "diff",
+    "git_rebase",
+    "gitcommit",
+    "gitignore",
+    "java",
+    "json",
+    "latex",
+    "lua",
+    "markdown",
+    "markdown_inline",
+    "python",
+    "query",
+    "regex",
+    "vim",
+    "vimdoc",
+    "yaml",
+    "rust",
+    "ron",
+}
+
+local function map_textobjects(buf)
+    local function map(modes, key, module, action, capture, desc)
+        vim.keymap.set(modes, key, function()
+            require("nvim-treesitter-textobjects." .. module)[action](capture, "textobjects")
+        end, { buffer = buf, desc = desc })
+    end
+
+    for _, item in ipairs({
+        { "p", "@parameter.inner", "parameter" },
+        { "f", "@function.outer", "function" },
+        { "c", "@class.outer", "class" },
+        { "b", "@code_cell.outer", "code cell" },
+    }) do
+        local key, capture, name = unpack(item)
+        local modes = { "n", "x", "o" }
+        map(modes, "]" .. key, "move", "goto_next_start", capture, "Jump to next " .. name)
+        map(modes, "[" .. key, "move", "goto_previous_start", capture, "Jump to previous " .. name)
+        if key ~= "b" then
+            map(modes, "]" .. key:upper(), "move", "goto_next_end", capture, "Jump to next " .. name .. " end")
+            map(modes, "[" .. key:upper(), "move", "goto_previous_end", capture, "Jump to previous " .. name .. " end")
+        end
+    end
+
+    for key, capture in pairs({
+        af = "@function.outer",
+        ["if"] = "@function.inner",
+        ac = "@class.outer",
+        ic = "@class.inner",
+    }) do
+        map({ "x", "o" }, key, "select", "select_textobject", capture, "Select " .. capture)
+    end
+
+    for _, item in ipairs({
+        { "p", "@parameter.inner", "parameter" },
+        { "f", "@function.outer", "function" },
+        { "c", "@class.outer", "class" },
+    }) do
+        local key, capture, name = unpack(item)
+        map("n", "<leader>s" .. key .. "n", "swap", "swap_next", capture, "Swap with next " .. name)
+        map("n", "<leader>s" .. key .. "p", "swap", "swap_previous", capture, "Swap with previous " .. name)
+    end
+
+    vim.keymap.set("n", "gnn", function()
+        vim.treesitter.select("parent")
+    end, { buffer = buf, desc = "Start Tree-sitter node selection" })
+    vim.keymap.set("x", "grn", "an", { buffer = buf, remap = true, desc = "Select parent Tree-sitter node" })
+    vim.keymap.set("x", "grm", "in", { buffer = buf, remap = true, desc = "Select child Tree-sitter node" })
+end
 
 return {
     {
         "nvim-treesitter/nvim-treesitter",
+        branch = "main",
+        lazy = false,
         build = ":TSUpdate",
-        event = { "BufReadPost", "BufNewFile" },
         dependencies = {
+            { "nvim-treesitter/nvim-treesitter-context", config = true },
             {
-                -- https://github.com/nvim-treesitter/playground
-                "nvim-treesitter/playground",
-                build = ":TSInstall query",
-                cmd = "TSPlaygroundToggle",
-            },
-            {
-                -- https://github.com/nvim-treesitter/nvim-treesitter-context
-                "nvim-treesitter/nvim-treesitter-context",
-                config = true,
-            },
-            "nvim-treesitter/nvim-treesitter-textobjects",
-        },
-        opts = {
-            -- A list of parser names, or "all"
-            ensure_installed = {
-                "bash",
-                "comment",
-                "diff",
-                "git_rebase",
-                "gitcommit",
-                "gitignore",
-                "java",
-                "json",
-                "latex",
-                "lua",
-                "markdown",
-                "markdown_inline",
-                "python",
-                "query",
-                "regex",
-                "vim",
-                "vimdoc",
-                "yaml",
-                "rust",
-                "ron",
-            },
-            sync_install = false,
-            auto_install = true,
-            ignore_install = {
-                -- "latex", -- vimtex does not recommend treesitter
-            },
-            highlight = {
-                enable = true,
-                disable = { "latex"},
-                -- additional_vim_regex_highlighting = { "latex", "markdown" },
-            },
-            incremental_selection = {
-                enable = true,
-                keymaps = {
-                    init_selection = "gnn",
-                    node_incremental = "grn",
-                    scope_incremental = "grc",
-                    node_decremental = "grm",
-                },
-            },
-
-            -- nvim-treesiter-textobjects
-            -- https://github.com/nvim-treesitter/nvim-treesitter-textobjects
-            textobjects = {
-                move = {
-                    enable = true,
-                    set_jumps = true, -- whether to set jumps in the jumplist
-                    goto_next_start = {
-                        ["]p"] = { query = "@parameter.inner", desc = "Jump to next parameter" },
-                        ["]f"] = { query = "@function.outer", desc = "Jump to next function start" },
-                        ["]c"] = { query = "@class.outer", desc = "Jump to next class start" },
-                        ["]b"] = { query = "@code_cell.inner", desc = "Jump to next code block" },
-                    },
-                    goto_next_end = {
-                        ["]F"] = { query = "@function.outer", desc = "Jump to next function end" },
-                        ["]C"] = { query = "@class.outer", desc = "Jump to next class end" },
-                    },
-                    goto_previous_start = {
-                        ["[p"] = { query = "@parameter.inner", desc = "Jump to previous parameter" },
-                        ["[f"] = { query = "@function.outer", desc = "Jump to previous function start" },
-                        ["[c"] = { query = "@class.outer", desc = "Jump to previous class start" },
-                        ["[b"] = { query = "@code_cell.outer", desc = "Jump to previous code cell" },
-                    },
-                    goto_previous_end = {
-                        ["[F"] = { query = "@function.outer", desc = "Jump to previous function end" },
-                        ["[C"] = { query = "@class.outer", desc = "Jump to previous class end" },
-                    },
-                },
-                select = {
-                    enable = true,
-                    lookahead = true,
-                    keymaps = {
-                        -- You can use the capture groups defined in textobjects.scm
-                        ["af"] = { query = "@function.outer", desc = "Select around function" },
-                        ["if"] = { query = "@function.inner", desc = "Select inside function" },
-                        ["ic"] = { query = "@class.inner", desc = "Select inside class" },
-                        ["ac"] = { query = "@class.outer", desc = "Select around class" },
-                    },
-                },
-                swap = {
-                    enable = true,
-                    swap_next = {
-                        ["<leader>spn"] = { query = "@parameter.inner", desc = "Swap parameter next" },
-                        ["<leader>sfn"] = { query = "@function.outer", desc = "Swap function next" },
-                        ["<leader>scn"] = { query = "@class.outer", desc = "Swap class next" },
-                    },
-                    swap_previous = {
-                        ["<leader>spp"] = { query = "@parameter.inner", desc = "Swap parameter previous" },
-                        ["<leader>sfp"] = { query = "@function.outer", desc = "Swap function previous" },
-                        ["<leader>scp"] = { query = "@class.outer", desc = "Swap class previous" },
-                    },
-                },
-            },
-
-            -- https://github.com/nvim-treesitter/playground
-            playground = {
-                enable = true,
-                updatetime = 25,
-                persist_queries = false,
-                keybindings = {
-                    toggle_query_editor = "o",
-                    toggle_hl_groups = "i",
-                    toggle_injected_languages = "t",
-                    toggle_anonymous_nodes = "a",
-                    toggle_language_display = "I",
-                    focus_language = "f",
-                    unfocus_language = "F",
-                    update = "R",
-                    goto_node = "<cr>",
-                    show_help = "?",
-                },
+                "nvim-treesitter/nvim-treesitter-textobjects",
+                branch = "main",
+                main = "nvim-treesitter-textobjects",
+                opts = { move = { set_jumps = true }, select = { lookahead = true } },
             },
         },
-        config = function(_, opts)
-            require("nvim-treesitter.configs").setup(opts)
+        config = function()
+            local ts = require("nvim-treesitter")
+            local available, requested = {}, {}
+            for _, lang in ipairs(ts.get_available()) do
+                available[lang] = true
+            end
+            for _, lang in ipairs(ts.get_installed()) do
+                requested[lang] = true
+            end
+
+            local function attach(buf)
+                local lang = vim.treesitter.language.get_lang(vim.bo[buf].filetype)
+                if lang and vim.treesitter.language.add(lang) then
+                    if lang ~= "latex" then
+                        vim.treesitter.start(buf, lang)
+                    end
+                    map_textobjects(buf)
+                end
+            end
+
+            local function install(languages)
+                if vim.fn.executable("tree-sitter") == 0 then
+                    return
+                end
+
+                languages = vim.tbl_filter(function(lang)
+                    return available[lang] and not requested[lang]
+                end, languages)
+                if #languages == 0 then
+                    return
+                end
+
+                for _, lang in ipairs(languages) do
+                    requested[lang] = true
+                end
+                ts.install(languages):await(vim.schedule_wrap(function()
+                    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+                        if vim.api.nvim_buf_is_loaded(buf) then
+                            attach(buf)
+                        end
+                    end
+                end))
+            end
+
+            vim.api.nvim_create_autocmd("FileType", {
+                group = vim.api.nvim_create_augroup("UserTreesitter", { clear = true }),
+                callback = function(event)
+                    attach(event.buf)
+                    local lang = vim.treesitter.language.get_lang(event.match)
+                    if lang then
+                        install({ lang })
+                    end
+                end,
+            })
+            install(parsers)
         end,
     },
 }
