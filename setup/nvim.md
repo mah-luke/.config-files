@@ -3,23 +3,20 @@
 
 ## jupyter setup
 
-### System dependencies:
+### System dependencies
 
-Pacman dependencies:
-* imagemagick: image.nvim
-* python-pynvim: python provider
-* python-cairosvg: render transparent svgs
-* jupyter: jupyter kernel
+- Arch: `imagemagick` for image rendering, `python-pynvim` for the Neovim
+  Python provider, `python-cairosvg` for SVG, and `jupyter-console` and
+  `python-ipykernel` for the console and Python kernel. Add `jupyter-nbformat`
+  to import and export notebook output, or `python-plotly` for Plotly figures.
+- AUR: `python-jupytext` for notebook conversion, `python-pnglatex` for LaTeX
+  output, and `python-kaleido-bin` plus a compatible Chrome/Chromium
+  installation if you need static Plotly exports.
 
-
-AUR dependencies:
-* python-jupytext: notebook <-> py conversion
-* python-pnglatex: render latex
-* python-plotly: plotting
-* python-kaleido: plotting
-
-Beware of the requirement for magick (the luarocks package) requires lua51
-
+Run `:UpdateRemotePlugins` and restart Neovim after installing the Python
+provider if Molten commands aren't registered. To use a virtual environment
+for Molten, pass its interpreter with
+`nvim --cmd "let g:python3_host_prog = '/path/to/venv/bin/python'"`.
 
 See [reddit](https://www.reddit.com/r/neovim/comments/17ynpg2/how_to_edit_jupyter_notebooks_in_neovim_with_very/).
 
