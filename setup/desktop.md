@@ -89,8 +89,13 @@ to install the configured plugins once TPM is present. See the
   needed and loads its plugin specs. Use `:Lazy` to check plugins and
   `:Mason` to check language tools. For notebooks and the optional Rust REPL,
   follow the [Neovim setup notes](nvim.md).
-- **LTeX:** The Mason config includes `ltex-ls`. Open a Markdown or TeX
-  file and use `:LspInfo` to check whether LTeX attached. The
+- **Language tools:** Open a file to trigger Mason's first install, then
+  reopen it once the tools you need are installed. For updates, run
+  `:MasonUpdate`, then press `U` in `:Mason`. Node.js is needed for Node-based
+  tools; use `:LspCopilotSignIn` in a source file to use Copilot or Sidekick.
+- **LTeX+:** Mason installs `ltex-ls-plus` instead of the archived `ltex-ls`.
+  Open a Markdown or TeX file and use `:LspInfo` to check whether LTeX+ attached
+  before uninstalling the old `ltex-ls` package. The
   `ltex_extra.nvim` config loads `en-US` and `de-AT` data from
   [`~/.config/ltex`](../home/.config/ltex/); this checkout supplies an
   English dictionary and hidden false positives.
