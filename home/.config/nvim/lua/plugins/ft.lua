@@ -91,7 +91,7 @@ return {
     },
     {
         -- https://github.com/lervag/vimtex
-        -- pacman -S zathura xdotools
+        -- pacman -S zathura xdotool
         "lervag/vimtex",
         lazy = false,
         init = function()
