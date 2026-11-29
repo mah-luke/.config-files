@@ -27,9 +27,11 @@ To deploy configurations correctly, you can use the `./run-stow.sh` script locat
 2. **System-Level Configurations**: Files in the `etc/` and `usr/` directories are targeted at `/etc` and `/usr` respectively. **Note**: Writing these configurations to system directories requires elevated privileges (`sudo`).
 
 The script uses `stow --adopt` and a Git stash/reset workflow to keep the
-repository's versions authoritative. Back up existing configs first: their
-contents can be overwritten. See the [desktop setup guide](setup/desktop.md)
-for a home-only deployment that does not use `--adopt`.
+repository's versions authoritative. Back up only existing regular
+(non-symlinked) files at the target paths: their contents can be overwritten.
+Files already linked into this checkout by Stow don't need a separate backup.
+See the [desktop setup guide](setup/desktop.md) for a home-only deployment
+that does not use `--adopt`.
 
 ### Previewing Your Changes
 Before making permanent changes to your configuration deployment, you can perform a dry run using the following command:

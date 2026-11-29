@@ -37,7 +37,9 @@ stow -nv --dir="$PWD" --target="$HOME" home
 The `home` package maps to `$HOME`, so, for example,
 `home/.config/hypr/` becomes `~/.config/hypr/`. Keep the checkout in
 place: the deployed files are symbolic links. Review the preview and back up
-any overlapping configs outside the checkout before moving or merging them.
+only conflicting regular (non-symlinked) files outside the checkout before
+moving or merging them. Files already linked into this checkout by Stow
+don't need a separate backup.
 If the Oh My Zsh installer generated a `~/.zshrc`, that file can conflict too.
 
 For a **desktop-only** setup, link just the home package, without adopting
@@ -51,11 +53,12 @@ For a **full system deployment**, review [`run-stow.sh`](../run-stow.sh) first.
 It expects the checkout at `~/.config-files`; run it from the repository root
 as your regular user. It calls sudo itself for the `etc` and `usr` packages,
 which target `/etc` and `/usr` and include SSH server and locale files.
-Start with a clean worktree and independent backups: the script uses
-`stow --adopt` (which moves existing target files into the checkout), then
-`git reset --hard` and `git stash apply`. That workflow does not preserve the
-pre-existing target file contents and can reapply an old stash if no new stash
-was created. The script does not install applications or enable services.
+Start with a clean worktree and back up only existing regular (non-symlinked)
+files at the target paths. The script uses `stow --adopt` to move those files
+into the checkout, then runs `git reset --hard` and `git stash apply`. That
+workflow does not preserve the adopted file contents and can reapply an old
+stash if no new stash was created. The script does not install applications
+or enable services.
 
 ## 3. Start the session and check the terminal
 
