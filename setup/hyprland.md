@@ -18,7 +18,8 @@ its `hl` API. The old `hyprland.conf` is kept as a reference.
   ALSA card. The [keybinds](../home/.config/hypr/lua/keybinds.lua) also
   reference Evolution, Vesktop, Obsidian, and wlsunset. Adjust or remove
   commands for tools and devices you don't use. A hyprpaper config is
-  shipped, but Lua autostart does not launch hyprpaper.
+  shipped in the current [wallpaper-block format](https://wiki.hypr.land/hypr-ecosystem/user/hyprpaper/),
+  but Lua autostart does not launch hyprpaper.
 
 ## Monitors and fonts
 
