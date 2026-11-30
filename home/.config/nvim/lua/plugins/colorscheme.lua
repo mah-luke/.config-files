@@ -39,7 +39,7 @@ Colors = {
     base0F = "#a16946",
 }
 return {
-    "echasnovski/mini.base16",
+    "nvim-mini/mini.base16",
     version = "*",
     opts = {
         plugins = { default = true },
