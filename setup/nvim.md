@@ -1,5 +1,11 @@
 # Nvim configuration & setup
 
+## Obsidian
+
+After `:Lazy update`, use `:Obsidian` subcommands such as
+`:Obsidian quick_switch` and `:Obsidian today` instead of legacy commands
+like `:ObsidianQuickSwitch`.
+
 
 ## jupyter setup
 
