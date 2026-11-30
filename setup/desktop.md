@@ -84,8 +84,9 @@ to install the configured plugins once TPM is present. See the
 
 ## 4. Set up the editor and PDF viewer
 
-- **Neovim:** Install Neovim and open `nvim` with network access for the first
-  launch. The [config](../home/.config/nvim/) clones lazy.nvim with Git if
+- **Neovim:** Install Neovim and the
+  [Tree-sitter dependencies](nvim.md#tree-sitter), then open `nvim` with network
+  access for the first launch. The [config](../home/.config/nvim/) clones lazy.nvim with Git if
   needed and loads its plugin specs. Use `:Lazy` to check plugins and
   `:Mason` to check language tools. For notebooks and the optional Rust REPL,
   follow the [Neovim setup notes](nvim.md).
