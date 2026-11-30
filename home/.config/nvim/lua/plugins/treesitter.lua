@@ -32,7 +32,7 @@ local function map_textobjects(buf)
         { "p", "@parameter.inner", "parameter" },
         { "f", "@function.outer", "function" },
         { "c", "@class.outer", "class" },
-        { "b", "@code_cell.outer", "code cell" },
+        { "b", "@code_cell.inner", "code cell" },
     }) do
         local key, capture, name = unpack(item)
         local modes = { "n", "x", "o" }
