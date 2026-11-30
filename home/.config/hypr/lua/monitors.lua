@@ -4,6 +4,9 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1, mirr
 -- T495s internal panel
 hl.monitor({ output = "eDP-1", mode = "1920x1080@60", position = "0x0", scale = 1 })
 
+-- TV
+hl.monitor({ output = "desc:XXX AAA", mode = "3840x2160@60", position = "0x-1080", scale = 2 })
+
 -- Ultrawide with HDR
 hl.monitor({
     output = "DP-1",
