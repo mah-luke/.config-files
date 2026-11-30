@@ -121,3 +121,25 @@ to install the configured plugins once TPM is present. See the
 - **Other tools:** [Podman](podman.md), [Twingate](twingate.md), and
   [university VPN](uni-vpn.sh) and [mail](tu_mail.md) have separate setup
   notes and are not required to start the desktop.
+
+## 6. Keep packages and plugins current
+
+The repo does not pin installed versions. Update on the machine that runs the
+dotfiles, then check the affected config against the new version:
+
+- **Arch packages:** Review [Arch news](https://archlinux.org/news/) before a
+  full `sudo pacman -Syu`; if you use Paru for AUR packages, use `paru -Syu`
+  instead and review the AUR build changes. Verify package names against the
+  [Arch package index](https://archlinux.org/packages/) and [AUR](https://aur.archlinux.org/).
+- **Zsh:** Run `omz update` to update Oh My Zsh manually. Update the separately
+  cloned plugins in [the setup script](oh-my-zsh.sh) with `git pull --ff-only`
+  from each clone under `${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins`.
+- **tmux:** Update TPM via the AUR, then use **Ctrl+Space**, **Shift+U**
+  and select `all` to update the installed [TPM plugins](https://github.com/tmux-plugins/tpm#key-bindings).
+- **Neovim:** Run `:Lazy update`, restart and run `:TSUpdate`. Run `:MasonUpdate`
+  and press `U` in `:Mason` to update installed language tools. The Markdown
+  preview plugin builds with Node.js and Yarn.
+
+When reviewing the repo, read upstream release notes for the plugins and apps
+named in the dotfiles. Change tracked files for compatibility or package names,
+not for version bumps already handled by these managers.
