@@ -84,16 +84,15 @@ return {
                 -- C
                 clangd = {
                     root_markers = {
-                        {
-                            "Makefile",
-                            "configure.ac",
-                            "configure.in",
-                            "config.h.in",
-                            "meson.build",
-                            "meson_options.txt",
-                            "build.ninja",
-                        },
-                        { "compile_commands.json", "compile_flags.txt" },
+                        "Makefile",
+                        "configure.ac",
+                        "configure.in",
+                        "config.h.in",
+                        "meson.build",
+                        "meson_options.txt",
+                        "build.ninja",
+                        "compile_commands.json",
+                        "compile_flags.txt",
                         ".git",
                     },
                     capabilities = {
@@ -120,6 +119,7 @@ return {
                     settings = {
                         ltex = {
                             language = "auto",
+                            preferredVariants = { "de-AT" },
                             checkFrequency = "save",
                             -- dictionary = {
                             --     ["en-US"] = words() or {},

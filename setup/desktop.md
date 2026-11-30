@@ -93,12 +93,13 @@ to install the configured plugins once TPM is present. See the
   reopen it once the tools you need are installed. For updates, run
   `:MasonUpdate`, then press `U` in `:Mason`. Node.js is needed for Node-based
   tools; use `:LspCopilotSignIn` in a source file to use Copilot or Sidekick.
+  Copilot inline suggestions require Neovim 0.12 or later.
 - **LTeX+:** Mason installs `ltex-ls-plus` instead of the archived `ltex-ls`.
   Open a Markdown or TeX file and use `:LspInfo` to check whether LTeX+ attached
-  before uninstalling the old `ltex-ls` package. The
-  `ltex_extra.nvim` config loads `en-US` and `de-AT` data from
-  [`~/.config/ltex`](../home/.config/ltex/); this checkout supplies an
-  English dictionary and hidden false positives.
+  before uninstalling the old `ltex-ls` package. LTeX+ uses Austrian German
+  for auto-detected German. The `ltex_extra.nvim` config loads `en-US` and
+  `de-AT` data from [`~/.config/ltex`](../home/.config/ltex/); this checkout
+  supplies an English dictionary and hidden false positives.
 - **Zathura:** Install Zathura and the MuPDF PDF backend to match the
   [PDF association](../home/.config/mimeapps.list) for
   `org.pwmt.zathura-pdf-mupdf.desktop`. Open a local PDF with Zathura to

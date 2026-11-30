@@ -38,7 +38,7 @@ M.on_attach = function(client, bufnr)
 
     if client.name == "clangd" then
         nmap("<leader>ch", "<cmd>LspClangdSwitchSourceHeader<cr>", "Switch Source/Header (C/C++)")
-    elseif client.name == "copilot" then
+    elseif client.name == "copilot" and vim.lsp.inline_completion then
         vim.lsp.inline_completion.enable(true, { bufnr = bufnr })
         vim.keymap.set("i", "<M-l>", function()
             return vim.lsp.inline_completion.get() and "" or "<M-l>"
