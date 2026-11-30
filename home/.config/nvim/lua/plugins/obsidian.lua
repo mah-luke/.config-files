@@ -1,5 +1,5 @@
 return {
-    "epwalsh/obsidian.nvim",
+    "obsidian-nvim/obsidian.nvim",
     version = "*",
     lazy = true,
     ft = "markdown",
@@ -10,10 +10,8 @@ return {
     --   "BufReadPre path/to/my-vault/**.md",
     --   "BufNewFile path/to/my-vault/**.md",
     -- },
-    dependencies = {
-        "nvim-lua/plenary.nvim",
-    },
     opts = {
+        legacy_commands = false,
         ui = { enable = false },
         -- ui = {
         --     enable = true,
@@ -51,28 +49,25 @@ return {
             --     },
             -- },
         },
-        new_notes_location = "0_inbox",
+        notes_subdir = "0_inbox",
+        new_notes_location = "notes_subdir",
         daily_notes = {
             folder = "5_daily",
             default_tags = { "daily" },
-            template = "template/Daily.md",
+            template = "Daily.md",
         },
         completion = {
             min_chars = 2,
         },
-        markdown_link_func = function(opts)
-            return require("obsidian.util").markdown_link(opts)
-        end,
-        preferred_link_style = "markdown", -- "markdown" or "wiki"
+        link = { style = "markdown", format = "absolute" },
         templates = {
             folder = "template",
         },
-        open_app_foreground = false,
         picker = {
             name = "telescope.nvim",
             note_mappings = {
                 new = "<C-x>",
-                insert_link = "C-l>",
+                insert_link = "<C-l>",
             },
             tag_mappings = {
                 tag_note = "<C-x>",
@@ -80,7 +75,7 @@ return {
             },
         },
         attachments = {
-            img_folder = "graphic",
+            folder = "graphic",
         },
     },
 }

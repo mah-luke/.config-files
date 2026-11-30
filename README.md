@@ -26,9 +26,12 @@ To deploy configurations correctly, you can use the `./run-stow.sh` script locat
 1. **User-Level Configurations**: Files in the `home/` directory are symlinked to the `$HOME` directory of the user, enabling user-specific setups.
 2. **System-Level Configurations**: Files in the `etc/` and `usr/` directories are targeted at `/etc` and `/usr` respectively. **Note**: Writing these configurations to system directories requires elevated privileges (`sudo`).
 
-The script includes safeguards to preserve existing configurations:
-- The `--adopt` flag integrates existing files into the repository if they aren’t already tracked.
-- A `git stash` and `git reset` workflow ensures the repository remains the authoritative source of configuration data.
+The script uses `stow --adopt` and a Git stash/reset workflow to keep the
+repository's versions authoritative. Back up only existing regular
+(non-symlinked) files at the target paths: their contents can be overwritten.
+Files already linked into this checkout by Stow don't need a separate backup.
+See the [desktop setup guide](setup/desktop.md) for a home-only deployment
+that does not use `--adopt`.
 
 ### Previewing Your Changes
 Before making permanent changes to your configuration deployment, you can perform a dry run using the following command:
@@ -42,7 +45,7 @@ This will simulate the deployment process, showing the changes without applying 
 ### Directory Organization
 - **home/**: Stores user-specific configuration files symlinked to `$HOME`.
 - **etc/**: Houses system-wide configuration files linked to `/etc`.
-- **usr/**: Includes system resources meant for `/usr` (**currently unused** in this iteration).
+- **usr/**: Includes system resources meant for `/usr`, such as locale data.
 
 ### Ignore List
 The `misc/` folder serves as a sandbox for temporary or non-critical data. It is excluded from Git tracking (`.gitignore`) and from the stow deployment.
@@ -60,13 +63,6 @@ The `misc/` folder serves as a sandbox for temporary or non-critical data. It is
 
 ## Get Started
 
-To clone the repository and initiate the setup, run the commands below on your terminal:
-
-```bash
-git clone /path/to/your-repo
-cd .config-files
-chmod +x run-stow.sh
-./run-stow.sh
-```
-
-Ensure a consistent and trouble-free deployment with well-documented files to help you (or collaborators) manage the system effectively in future iterations.
+Start with the [desktop setup guide](setup/desktop.md) to install the desktop
+tools, preview the Stow links, and verify the Hyprland session. For the
+alternative GNOME setup, see the [GNOME notes](setup/gnome.md).
