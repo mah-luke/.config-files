@@ -66,3 +66,6 @@ The `misc/` folder serves as a sandbox for temporary or non-critical data. It is
 Start with the [desktop setup guide](setup/desktop.md) to install the desktop
 tools, preview the Stow links, and verify the Hyprland session. For the
 alternative GNOME setup, see the [GNOME notes](setup/gnome.md).
+
+For testing package and plugin upgrades without changing your host, see the
+[Arch dotfiles test image](setup/arch-dev-image.md).
