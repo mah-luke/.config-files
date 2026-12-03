@@ -18,10 +18,7 @@ return {
     {
         "neovim/nvim-lspconfig",
         event = { "BufReadPre", "BufNewFile" },
-        dependencies = {
-            "mason.nvim",
-            "saghen/blink.cmp",
-        },
+        dependencies = { "mason.nvim", "saghen/blink.cmp" },
         config = function()
             -- Keymaps
             -- See `:help vim.diagnostic.*` for documentation on any of the below functions
@@ -29,13 +26,15 @@ return {
                 vim.keymap.set("n", lhs, rhs, { desc = desc })
             end
             nmap("<leader>ld", vim.diagnostic.open_float, "Diagnostic open float")
-            nmap("[d", vim.diagnostic.goto_prev, "Prev Diagnostic")
-            nmap("]d", vim.diagnostic.goto_next, "Next Diagnostic")
+            nmap("[d", function()
+                vim.diagnostic.jump({ count = -1, float = true })
+            end, "Prev Diagnostic")
+            nmap("]d", function()
+                vim.diagnostic.jump({ count = 1, float = true })
+            end, "Next Diagnostic")
             nmap("<leader>q", vim.diagnostic.setloclist, "Diagnostic set loclist")
 
-            local lspconfig = require("lspconfig")
             local lsp_conf = require("plugins.lsp.config")
-            local util = require("lspconfig/util")
 
             local servers = {
 
@@ -84,27 +83,18 @@ return {
 
                 -- C
                 clangd = {
-                    keys = {
-                        {
-                            "<leader>ch",
-                            "<cmd>ClangdSwitchSourceHeader<cr>",
-                            desc = "Switch Source/Header (C/C++)",
-                        },
+                    root_markers = {
+                        "Makefile",
+                        "configure.ac",
+                        "configure.in",
+                        "config.h.in",
+                        "meson.build",
+                        "meson_options.txt",
+                        "build.ninja",
+                        "compile_commands.json",
+                        "compile_flags.txt",
+                        ".git",
                     },
-                    root_dir = function(fname)
-                        return require("lspconfig.util").root_pattern(
-                            "Makefile",
-                            "configure.ac",
-                            "configure.in",
-                            "config.h.in",
-                            "meson.build",
-                            "meson_options.txt",
-                            "build.ninja"
-                        )(fname) or require("lspconfig.util").root_pattern(
-                            "compile_commands.json",
-                            "compile_flags.txt"
-                        )(fname) or require("lspconfig.util").find_git_ancestor(fname)
-                    end,
                     capabilities = {
                         offsetEncoding = { "utf-16" },
                     },
@@ -125,10 +115,11 @@ return {
                 },
 
                 -- Latex
-                ltex = {
+                ltex_plus = {
                     settings = {
                         ltex = {
-                            language = { "en-US", "de-AT" }, -- "auto"
+                            language = "auto",
+                            preferredVariants = { "de-AT" },
                             checkFrequency = "save",
                             -- dictionary = {
                             --     ["en-US"] = words() or {},
@@ -149,13 +140,23 @@ return {
                     filetypes = { "tex", "plaintex", "bib", "markdown" },
                 },
             }
+            vim.api.nvim_create_autocmd("LspAttach", {
+                group = vim.api.nvim_create_augroup("UserLspAttach", { clear = true }),
+                callback = function(event)
+                    local client = vim.lsp.get_client_by_id(event.data.client_id)
+                    if client and servers[client.name] then
+                        lsp_conf.on_attach(client, event.buf)
+                    end
+                end,
+            })
+
+            local capabilities = require("blink.cmp").get_lsp_capabilities()
             for name, config in pairs(servers) do
-                config = vim.tbl_deep_extend("force", {}, {
-                    capabilities = lsp_conf.capabilities,
-                    flags = lsp_conf.lsp_flags,
-                    on_attach = lsp_conf.on_attach,
-                }, config)
-                lspconfig[name].setup(config)
+                if config.enabled ~= false then
+                    config.capabilities = vim.tbl_deep_extend("force", {}, capabilities, config.capabilities or {})
+                    vim.lsp.config(name, config)
+                    vim.lsp.enable(name)
+                end
             end
         end,
     },
@@ -228,5 +229,4 @@ return {
         },
         dependencies = { "neovim/nvim-lspconfig" },
     },
-    { "williamboman/mason-lspconfig.nvim" },
 }
