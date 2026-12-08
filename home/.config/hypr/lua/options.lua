@@ -31,13 +31,14 @@ hl.config({
     master = {
         new_status = "master",
         mfact = 0.75,
-        orientation = "center",
+        orientation = "right",
     },
 
     misc = {
         force_default_wallpaper = 0,
         disable_hyprland_logo = true,
-        background_color = "rgba(000000ff)",
+        disable_splash_rendering = true,
+        background_color = 0, --"rgba(000000ff)",
         -- 0 = off globally; DP-1 overrides with vrr = true
         vrr = 0,
     },
