@@ -71,3 +71,6 @@ Reload Waybar after changing its config or CSS:
 ```bash
 pkill waybar --signal=SIGUSR2
 ```
+Just `sudo seatd -u $USER -g $USER` and then run `hyprland`
+If you need to start a graphical program from ssh set `export WAYLAND_DISPLAY=wayland-1`, and get the instance signature like this `export HYPRLAND_INSTANCE_SIGNATURE=$(cat $XDG_RUNTIME_DIR/hypr/$(ls -t $XDG_RUNTIME_DIR/hypr/ | head -n 1)/hyprland.log | grep "Instance Signature" | cut -d' ' -f 4 | head -n1)`
+And you'll be able to start any app as if you were inside hyprland itself.
