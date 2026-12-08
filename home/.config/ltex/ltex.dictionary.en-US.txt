@@ -15,3 +15,4 @@ FastText
 CBOW
 co-occurence
 SWEs
+SEMs
