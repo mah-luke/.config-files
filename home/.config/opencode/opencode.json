@@ -5,6 +5,7 @@
   },
   "permission": {
     "*": "ask",
+    "question": "allow",
     "bash": "ask",
     "edit": "ask",
     "write": "ask",
@@ -21,5 +22,55 @@
     "skill": "allow",
     "external_directory": "ask",
     "doom_loop": "ask"
-  }
+  },
+  "agents": {
+    "auto": {
+      "description": "Runs shell commands and edits files in the working directory without asking",
+      "mode": "primary",
+      "permissions": [
+        { "action": "shell", "resource": "*", "effect": "allow" },
+        { "action": "edit", "resource": "*", "effect": "allow" },
+        { "action": "write", "resource": "*", "effect": "allow" },
+        { "action": "external_directory", "resource": "*", "effect": "ask" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "edit", "resource": "/*", "effect": "ask" }
+      ]
+    }
+  },
+  "provider": {
+    "strata": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Strata (local)",
+      "options": {
+        "baseURL": "http://127.0.0.1:8080/v1"
+      },
+      "models": {
+        "qwen3.8-flash-next": {
+          "name": "Qwen3.8 Flash Next",
+          "limit": {
+            "context": 131000,
+            "output": 64000
+          }
+        }
+      }
+    },
+    "llama.cpp": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "llama-server (local)",
+      "options": {
+        "baseURL": "http://127.0.0.1:8080"
+      },
+      "models": {
+        "Qwen3.8": {
+          "name": "Qwen3.8",
+          "limit": {
+            "context": 110000,
+            "output": 65536
+          }
+        }
+      }
+    }
+  },
+  "model": "strata/qwen3.8-flash-next"
 }
+
