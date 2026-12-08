@@ -70,6 +70,7 @@
             "class<firefox>": "", // Windows whose classes are "firefox"
             "class<firefox> title<.*youtube.*>": "", // Windows whose titles contain "youtube"
             "class<firefox> title<.*spotify.*>": "",
+            "class<Spotify>": "",
             "class<firefox> title<.*github.*>": "", // Windows whose class is "firefox" and title contains "github". Note that "class" always comes first.
             "title<.*Slack.*>": "",
             "title<.*whatsapp.*>": "",
