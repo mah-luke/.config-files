@@ -1,0 +1,15 @@
+{
+    "filesystem": {
+        "denyRead": ["~"],
+        "allowRead": [".", "~/.pi/agent"],
+        "allowWrite": [".", "~/.pi/agent"],
+        "denyWrite": [
+            "~/.pi/agent/settings.json",
+            "~/.pi/agent/extensions"
+        ]
+    },
+    "network": {
+        "allowedDomains": ["chatgpt.com", "auth.openai.com"],
+        "deniedDomains": []
+    }
+}
