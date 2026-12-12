@@ -1,8 +1,8 @@
 {
     "filesystem": {
         "denyRead": ["~"],
-        "allowRead": [".", "~/.pi/agent"],
-        "allowWrite": [".", "~/.pi/agent"],
+        "allowRead": [".", "~/.pi/agent", "~/.config-files/home/.pi/agent"],
+        "allowWrite": [".", "~/.pi/agent", "~/.config-files/home/.pi/agent"],
         "denyWrite": [
             "~/.pi/agent/settings.json",
             "~/.pi/agent/extensions"
