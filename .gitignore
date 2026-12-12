@@ -10,3 +10,6 @@ tmp
 **/tmux/plugins
 
 **/shell/custom.sh
+home/.pi/agent/sessions/**
+home/.pi/agent/auth.json
+home/.pi/agent/models-store.json
