@@ -178,3 +178,10 @@ eval "$(starship init zsh)"
 
 # Pi
 export PATH="/home/lukas/.pi/agent/bin:$PATH"
+
+# >>>> BEGIN MANAGED DEVIN BLOCK >>>>
+# Add ~/.local/bin to PATH for devin
+if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
+  export PATH="$HOME/.local/bin:$PATH"
+fi
+# <<<< END MANAGED DEVIN BLOCK <<<<
