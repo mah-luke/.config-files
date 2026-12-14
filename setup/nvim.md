@@ -52,3 +52,14 @@ evcxr_jupyter --install
 ```
 
 Start the rust kernel using `:MoltenInit rust`.
+
+## Tree-sitter
+
+Install Neovim 0.12 or newer, Git, curl, tar, unzip, a C compiler, make,
+and `tree-sitter-cli` 0.26.1 or newer for plugins and parsers.
+
+Run `:Lazy update` and restart Neovim, then run `:TSUpdate` to match installed
+parsers to nvim-treesitter. On the first upgrade from the old config, run
+`:Lazy clean` to remove the archived Playground. Use `:InspectTree` and
+`:EditQuery` instead; use the built-in node mappings (`an`, `in`, `]n`, `[n`)
+for incremental selection.
