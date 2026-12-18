@@ -18,6 +18,9 @@ An integral part of this repository is managing custom keyboard mappings for Way
 
 More information, including installation instructions and examples, can be found on its [official GitHub page](https://github.com/rvaiya/keyd).
 
+### Pi Coding Agent
+See the [Pi setup guide](setup/pi.md) for Devin inference inside sandbox-runtime.
+
 ## Usage
 
 ### Deploying Your Configurations

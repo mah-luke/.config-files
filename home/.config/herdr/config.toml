@@ -1,0 +1,31 @@
+onboarding = false
+
+[theme]
+name = "terminal"
+
+[keys]
+prefix = "ctrl+space"
+reload_config = ""
+goto = "prefix+f"
+open_worktree = "prefix+shift+o"
+split_vertical = ["prefix+minus", "prefix+%"]
+split_horizontal = "prefix+\""
+navigate_workspace_up = "k"
+navigate_workspace_down = "j"
+navigate_pane_left = "h"
+navigate_pane_down = "ctrl+j"
+navigate_pane_up = "ctrl+k"
+navigate_pane_right = "l"
+
+[[keys.command]]
+key = "prefix+g"
+type = "popup"
+command = "lazygit"
+width = "95%"
+height = "95%"
+
+[ui]
+status_indicators = "symbols"
+
+[ui.toast]
+delivery = "system"

@@ -22,5 +22,6 @@
     "scope": "cwd",
     "layout": "horizontal",
     "indicators": "status"
-  }
+  },
+  "plugins": ["./herdr-opencode"]
 }

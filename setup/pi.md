@@ -1,0 +1,57 @@
+# Pi with Devin under sandbox-runtime
+
+This setup runs Pi and its tools inside sandbox-runtime (SRT) on Linux.
+The Stow package provides Pi's settings at `~/.pi/agent/settings.json` and
+the SRT profile at `~/.config/srt/pi.json`. Install Pi, Node.js/npm and
+`sandbox-runtime` (with Bubblewrap). This setup was verified with Pi 1.10.0,
+Node.js 26 and sandbox-runtime 0.0.83.
+
+## Install and patch the provider
+
+If `@buyong/pi-devin` 0.1.19 is already installed, skip the install command.
+Run the patch on the host, from the dotfiles checkout:
+
+```bash
+pi install npm:@buyong/pi-devin@0.1.19
+node setup/patch-pi-devin-proxy.mjs
+```
+
+SRT sets `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY`, but `pi-devin` 0.1.19
+creates custom HTTP and HTTPS agents that ignore them. The patch adds
+`proxyEnv: process.env` to both agents. `NODE_USE_ENV_PROXY=1` alone does
+not fix these custom agents. The profile already allows `server.codeium.com`,
+`api.devin.ai` and `app.devin.ai`; no direct network access is needed.
+
+The patch changes only the installed npm bundle under `~/.pi/agent/npm`;
+it also respects `PI_CODING_AGENT_DIR` if set. It is safe to rerun after a
+reinstall of 0.1.19 and refuses to edit other versions or an unexpected
+bundle. After upgrading, check whether the new release supports proxies
+and run the smoke test before changing the patch. Restart Pi if it was
+running when you applied the patch.
+
+## Sign in and run
+
+For first-time login, start Pi on the host and use `/login` to sign in
+with Devin. Let the model list refresh before running in print mode.
+Pi stores the login locally in `~/.pi/agent/auth.json`; don't commit it.
+
+From the project directory you want Pi to access, run:
+
+```bash
+sandbox-runtime --settings "$HOME/.config/srt/pi.json" -- pi --model devin/swe-2
+```
+
+Pi still defaults to the configured OpenAI Codex model if no model is
+specified. Run from the project rather than the dotfiles checkout:
+the SRT profile makes the current directory writable. The profile also
+allows Pi's agent directory, so it does not isolate Pi's credentials from
+its tools.
+
+For a live smoke test without tools or a saved session (uses Devin quota):
+
+```bash
+sandbox-runtime --settings "$HOME/.config/srt/pi.json" -- \
+    pi --model devin/swe-2 --no-tools --no-mcp --no-session \
+    --no-approve --no-context-files --no-skills --no-prompt-templates \
+    -p 'Reply with exactly OK.'
+```

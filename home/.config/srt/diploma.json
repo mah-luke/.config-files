@@ -1,0 +1,15 @@
+{
+    "filesystem": {
+        "denyRead": ["~"],
+        "allowRead": [".", "~/.pi/agent", "~/.config-files/home/.pi/agent", "~/Programming/uni/diploma"],
+        "allowWrite": [".", "~/.pi/agent", "~/.config-files/home/.pi/agent", "~/Programming/uni/diploma"],
+        "denyWrite": [
+            "~/.pi/agent/settings.json",
+            "~/.pi/agent/extensions"
+        ]
+    },
+    "network": {
+        "allowedDomains": ["chatgpt.com", "auth.openai.com", "server.codeium.com", "api.devin.ai", "app.devin.ai"],
+        "deniedDomains": []
+    }
+}

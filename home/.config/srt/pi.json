@@ -9,7 +9,7 @@
         ]
     },
     "network": {
-        "allowedDomains": ["chatgpt.com", "auth.openai.com"],
+        "allowedDomains": ["chatgpt.com", "auth.openai.com", "server.codeium.com", "api.devin.ai", "app.devin.ai"],
         "deniedDomains": []
     }
 }
