@@ -1,6 +1,7 @@
-if [ "${PATH}#"$HOME/.local/bin"}" = "$PATH" ]; then
-    export PATH=$HOME/.local/bin:$PATH
-fi
+case ":$PATH:" in
+    *":$HOME/.local/bin:"*) ;;
+    *) export PATH="$HOME/.local/bin${PATH:+:$PATH}" ;;
+esac
 
 # Path to your oh-my-zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
