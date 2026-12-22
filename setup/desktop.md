@@ -139,6 +139,7 @@ dotfiles, then check the affected config against the new version:
 - **Neovim:** Run `:Lazy update`, restart and run `:TSUpdate`. Run `:MasonUpdate`
   and press `U` in `:Mason` to update installed language tools. The Markdown
   preview plugin builds with Node.js and Yarn.
+  Use the [Tree-sitter setup guide](nvim.md#tree-sitter) to install missing parsers.
 
 When reviewing the repo, read upstream release notes for the plugins and apps
 named in the dotfiles. Change tracked files for compatibility or package names,

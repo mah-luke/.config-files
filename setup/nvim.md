@@ -1,5 +1,27 @@
 # Nvim configuration & setup
 
+## Tree-sitter
+
+The `main` branches of `nvim-treesitter` and `nvim-treesitter-textobjects`
+require a current Neovim (0.12 or newer for this setup). For parser installs,
+use the system `tree-sitter` CLI (0.26.1 or newer), `curl`, `tar`, and a C compiler.
+
+Run this once in Neovim to install the recommended parsers, then reopen any
+buffers that were already open:
+
+```vim
+:TSInstall bash comment diff git_rebase gitcommit gitignore java json latex lua markdown markdown_inline python query r regex ron rust vim vimdoc yaml
+```
+
+Opening a file does not install a parser. `:TSUpdate` updates installed parsers;
+use `:TSInstall` to add more. Parsers and generated queries are stored under
+`stdpath("data") .. "/treesitter"`, outside the stowed config. LaTeX keeps VimTeX's
+highlighting, even when its parser is installed.
+
+Use `:Inspect`, `:InspectTree`, and `:EditQuery` instead of Playground. In Visual
+mode, `an` and `in` expand and shrink the syntax selection. In Markdown, Quarto,
+and R Markdown, `]b` and `[b` jump between the opening fences of code blocks.
+
 ## Obsidian
 
 After `:Lazy update`, use `:Obsidian` subcommands such as
