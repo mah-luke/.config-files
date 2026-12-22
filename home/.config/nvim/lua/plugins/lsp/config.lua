@@ -8,7 +8,7 @@ local group = vim.api.nvim_create_augroup("LspFromatting", { clear = true })
 -- after the language server attaches to the current buffer
 M.on_attach = function(client, bufnr)
     -- Enable completion triggered by <c-x><c-o>
-    vim.api.nvim_buf_set_option(bufnr, "omnifunc", "v:lua.vim.lsp.omnifunc")
+    vim.bo[bufnr].omnifunc = "v:lua.vim.lsp.omnifunc"
 
     -- Mappings
     local function nmap(keys, func, desc)
@@ -36,6 +36,20 @@ M.on_attach = function(client, bufnr)
     -- nmap("<C-m>", vim.lsp.buf.signature_help, "Signature documentation")
     imap("<C-k>", vim.lsp.buf.signature_help, "Signature documentation")
 
+    if client.name == "clangd" then
+        nmap("<leader>ch", "<cmd>LspClangdSwitchSourceHeader<cr>", "Switch Source/Header (C/C++)")
+    elseif client.name == "copilot" and vim.lsp.inline_completion then
+        vim.lsp.inline_completion.enable(true, { bufnr = bufnr })
+        vim.keymap.set("i", "<M-l>", function()
+            return vim.lsp.inline_completion.get() and "" or "<M-l>"
+        end, { buffer = bufnr, expr = true, desc = "Accept Copilot suggestion" })
+        imap("<M-]>", function()
+            vim.lsp.inline_completion.select({ count = 1 })
+        end, "Next Copilot suggestion")
+        imap("<M-[>", function()
+            vim.lsp.inline_completion.select({ count = -1 })
+        end, "Previous Copilot suggestion")
+    end
 
     nmap("<leader>wa", vim.lsp.buf.add_workspace_folder, "Workspace add folder")
     nmap("<leader>wr", vim.lsp.buf.remove_workspace_folder, "Workspace remove folder")
@@ -75,15 +89,5 @@ M.on_attach = function(client, bufnr)
     --     })
     -- end
 end
-
-M.lsp_flags = {
-    -- This is the default in Nvim 0.7+
-    debounce_text_changes = 150,
-}
-
--- Autocompletion
--- See https://github.com/hrsh7th/cmp-nvim-lsp
--- M.capabilities = require("cmp_nvim_lsp").default_capabilities()
--- M.capabilities = require("blink.cmp").default_capabilities()
 
 return M
