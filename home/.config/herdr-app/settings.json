@@ -1,0 +1,30 @@
+{
+  "layouts": {
+    "main": {
+      "sidebar_button": "rail",
+      "space_marks": "color",
+      "helpers": "show"
+    },
+    "main-lazygit": {
+      "sidebar_button": "rail",
+      "space_marks": "color",
+      "helpers": "show"
+    }
+  },
+  "zoom": 1,
+  "sounds": {
+    "enabled": true
+  },
+  "font": "0xProto Nerd Font",
+  "font_size": 14,
+  "font_weight": 500,
+  "font_ligatures": false,
+  "terminal_rtl": false,
+  "terminal_line_height": 1,
+  "terminal_cell_width": 1,
+  "terminal_scroll_speed": 1,
+  "ui_font": "0xProto Nerd Font",
+  "minimum_contrast": 1,
+  "appearance": "dark",
+  "theme": "base16-default-dark"
+}

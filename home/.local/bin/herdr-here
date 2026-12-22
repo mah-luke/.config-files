@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Open a separate Herdr App window for the current local directory."""
+
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+
+FOLD_KEY = 'dotfiles.spaces.expanded-workspaces'
+LAYOUT = 'main-lazygit'
+CONFIG = ('keys.json', 'settings.json', 'programs.json', 'installed.json',
+          'layouts', 'mods', 'themes', 'fonts', 'icons', 'backgrounds')
+
+
+def read_shared(home):
+    try:
+        return json.loads((home / 'shared.json').read_text())
+    except FileNotFoundError:
+        return {}
+
+
+def seed_profile(source, profile):
+    if not (source / 'layouts' / f'{LAYOUT}.json').is_file():
+        raise RuntimeError(f'Install the dotfiles Herdr layout in {source} first')
+    with tempfile.TemporaryDirectory(dir=profile.parent) as tmp:
+        home = Path(tmp) / 'profile'
+        home.mkdir(mode=0o700)
+        for entry in CONFIG:
+            src = source / entry
+            if src.is_dir():
+                shutil.copytree(src, home / entry)
+            elif src.is_file():
+                shutil.copy2(src, home / entry)
+        shared = read_shared(source)
+        shared['layout'] = LAYOUT
+        for key in (FOLD_KEY, 'dotfiles.pane-navigation-preview', 'dotfiles.sidebar.open',
+                    'dotfiles.sidebar.toggle', 'dotfiles.lazygit.open'):
+            shared.pop(key, None)
+        (home / 'shared.json').write_text(json.dumps(shared))
+        home.rename(profile)
+
+
+def space_folder(space):
+    if not space.get('machine') and space.get('folder'):
+        folder = Path(space['folder']).expanduser()
+        if folder.is_absolute():
+            return folder.resolve()
+    return None
+
+
+def matching_spaces(spaces, cwd):
+    # Don't fall back to the main checkout from inside a nested Git worktree.
+    checkout = next((path for path in (cwd, *cwd.parents) if (path / '.git').exists()), None)
+    home = Path.home().resolve()
+    matches = []
+    for space in spaces:
+        folder = space_folder(space)
+        if folder is None:
+            continue
+        if folder != cwd and (folder in (home, Path('/')) or
+                              (checkout is not None and not folder.is_relative_to(checkout))):
+            continue
+        if cwd.is_relative_to(folder):
+            matches.append((len(folder.parts), space))
+    depth = max((depth for depth, _ in matches), default=-1)
+    return [space for candidate, space in matches if candidate == depth]
+
+
+def open_profile(profile, cwd, create):
+    env = {**os.environ, 'HERDR_APP_HOME': str(profile), 'PWD': str(cwd)}
+
+    def cli(*args):
+        result = subprocess.run(['herdr-app', *args], cwd=cwd, env=env, capture_output=True,
+                                text=True, timeout=3)
+        if result.returncode:
+            raise RuntimeError((result.stdout or result.stderr).strip())
+        return json.loads(result.stdout)
+
+    with (profile / 'launcher.log').open('ab') as log:
+        launcher = subprocess.Popen(['herdr-app'], cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                                    stdout=log, stderr=log, start_new_session=True)
+    deadline = time.monotonic() + 12
+    while True:
+        try:
+            status = cli('status')
+            break
+        except (RuntimeError, subprocess.TimeoutExpired) as exc:
+            if launcher.poll() not in (None, 0) or time.monotonic() >= deadline:
+                raise RuntimeError(f'Window did not start; see {profile / "launcher.log"}') from exc
+            time.sleep(0.125)
+    if status.get('layout') != LAYOUT:
+        cli('do', 'layout.switch', '--name', LAYOUT)
+    spaces = cli('ls')['spaces']
+    if create:
+        matches = [space for space in spaces if space_folder(space) == cwd]
+        if not matches:
+            cli('do', 'space.new', json.dumps({'folder': str(cwd), 'machine': ''}))
+            for _ in range(30):
+                matches = [space for space in cli('ls')['spaces'] if space_folder(space) == cwd]
+                if matches:
+                    break
+                time.sleep(0.1)
+            else:
+                raise RuntimeError(f'New space did not appear for {cwd}; check the window before retrying')
+    else:
+        matches = matching_spaces(spaces, cwd)
+    ids = [space['id'] for space in matches]
+    cli('do', 'sheet-spaces-tabs.expand-only:' + ','.join(ids))
+    for _ in range(30):
+        if read_shared(profile).get(FOLD_KEY) == ids:
+            break
+        time.sleep(0.1)
+    else:
+        raise RuntimeError('Spaces sidebar did not apply the folds; check the installed sheet-spaces-tabs mod')
+    if matches and not any(space.get('active') for space in matches):
+        cli('do', 'space.select', '--id', ids[0])
+    if not matches:
+        print(f'No local Herdr space has a saved folder matching {cwd}; all spaces are folded.\n'
+              'Run herdr-here --create to create one here.', file=sys.stderr)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--create', action='store_true',
+                        help='create a local space if none has this exact saved folder')
+    args = parser.parse_args()
+    # Use the physical directory (pwd -P), not the shell's logical $PWD.
+    cwd = Path.cwd().resolve(strict=True)
+    source = Path(os.environ.get('HERDR_APP_HOME') or Path.home() / '.config/herdr-app').resolve()
+    root = source.parent / 'herdr-here'
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    key = hashlib.sha256(os.fsencode(cwd)).hexdigest()[:20]
+    profile = root / key
+    with (root / f'{key}.lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not profile.exists():
+            seed_profile(source, profile)
+        open_profile(profile, cwd, args.create)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as exc:
+        sys.exit(f'herdr-here: {exc}')
