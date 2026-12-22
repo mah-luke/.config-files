@@ -26,6 +26,7 @@ height = "95%"
 
 [ui]
 status_indicators = "symbols"
+window_title = "Herdr"
 
 [ui.toast]
 delivery = "system"

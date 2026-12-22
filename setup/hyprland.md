@@ -62,6 +62,10 @@ On NVIDIA systems: Also follow [this guide](https://wiki.archlinux.org/title/NVI
 
 Waybar is launched at login but [starts hidden](../home/.config/waybar/config.jsonc).
 Hold **left Super** to reveal the bar, or use **Super+B** to toggle it.
+Waybar shows a sheep icon for Herdr windows in the workspace list. It matches
+the desktop app by class and the TUI by the terminal title set in the
+[Herdr config](../home/.config/herdr/config.toml).
+
 The `custom/media` module refers to `mediaplayer.py`, which is not tracked;
 provide that script or remove the module from the bar layout if unused
 (the separate MPRIS module is already configured).
