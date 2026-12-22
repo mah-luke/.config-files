@@ -1,8 +1,18 @@
 {
     "filesystem": {
         "denyRead": ["~"],
-        "allowRead": [".", "~/.pi/agent", "~/.config-files/home/.pi/agent", "~/Programming/uni/diploma"],
-        "allowWrite": [".", "~/.pi/agent", "~/.config-files/home/.pi/agent", "~/Programming/uni/diploma"],
+        "allowRead": [
+            "~/Documents/projects/diploma",
+            "~/Programming/uni/diploma",
+            "~/.pi/agent",
+            "~/.config-files/home/.pi/agent"
+        ],
+        "allowWrite": [
+            "~/Documents/projects/diploma",
+            "~/Programming/uni/diploma",
+            "~/.pi/agent",
+            "~/.config-files/home/.pi/agent"
+        ],
         "denyWrite": [
             "~/.pi/agent/settings.json",
             "~/.pi/agent/extensions"

@@ -50,7 +50,7 @@ Pi stores the login locally in `~/.pi/agent/auth.json`; don't commit it.
 From the project directory you want Pi to access, run:
 
 ```bash
-sandbox-runtime --settings "$HOME/.config/srt/pi.json" -- pi --model devin/swe-2
+sandbox-runtime --settings "$HOME/.config/srt/pi.json" -- pi
 ```
 
 Pi still defaults to the configured OpenAI Codex model if no model is
@@ -59,11 +59,24 @@ the SRT profile makes the current directory writable. The profile also
 allows Pi's agent directory, so it does not isolate Pi's credentials from
 its tools.
 
+For the diploma workspace, use the dedicated profile:
+
+```bash
+cd ~/Documents/projects/diploma
+srt --settings "$HOME/.config/srt/diploma.json" -- pi
+```
+
+This profile allows writes to the workspace and to the linked checkout at
+`~/Programming/uni/diploma`. The workspace link `repos/diploma` points directly
+there: the intermediate host alias `~/repos` is hidden inside SRT. For another
+linked checkout, point the link at its canonical path and add that exact target
+under `allowRead` and, if edits are needed, `allowWrite` in the profile.
+
 For a live smoke test without tools or a saved session (uses Devin quota):
 
 ```bash
 sandbox-runtime --settings "$HOME/.config/srt/pi.json" -- \
-    pi --model devin/swe-2 --no-tools --no-mcp --no-session \
+    pi --no-tools --no-mcp --no-session \
     --no-approve --no-context-files --no-skills --no-prompt-templates \
     -p 'Reply with exactly OK.'
 ```
