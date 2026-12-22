@@ -6,6 +6,18 @@ the SRT profile at `~/.config/srt/pi.json`. Install Pi, Node.js/npm and
 `sandbox-runtime` (with Bubblewrap). This setup was verified with Pi 1.10.0,
 Node.js 26 and sandbox-runtime 0.0.83.
 
+## Prompt status colors
+
+The stowed `~/.pi/agent/extensions/prompt-status.ts` extension colors the
+lines above and below the interactive prompt using the status Pi reports to
+Herdr: gray for idle, yellow for working, coral for blocked or failed, and
+blue for a completion that happened out of focus. Blue turns gray when the
+Pi pane gets keyboard focus; merely seeing it in a split does not count. A
+completion in an already focused Pi pane stays gray. This relies on the
+terminal forwarding focus reports and does not change the status reported to
+Herdr. Pi keeps its normal theme for the prompt text. Run `/reload` after
+deploying the extension to pick it up in an open Pi session.
+
 ## Install and patch the provider
 
 If `@buyong/pi-devin` 0.1.19 is already installed, skip the install command.
