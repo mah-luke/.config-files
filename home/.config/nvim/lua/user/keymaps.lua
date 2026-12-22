@@ -115,14 +115,20 @@ local default_notebook = [[
 
 local function new_notebook(filename)
     local path = filename .. ".ipynb"
-    local file = io.open(path, "w")
-    if file then
-        file:write(default_notebook)
-        file:close()
-        vim.cmd("edit " .. path)
-    else
-        print("Error: Could not open new notebook file for writing.")
+    local fd, open_err, open_code = vim.uv.fs_open(path, "wx", 438) -- 0666 before umask
+    if not fd then
+        local message = open_code == "EEXIST" and ("Notebook already exists: " .. path) or open_err
+        vim.notify(message, vim.log.levels.ERROR)
+        return
     end
+
+    local written, write_err = vim.uv.fs_write(fd, default_notebook, 0)
+    local closed, close_err = vim.uv.fs_close(fd)
+    if written ~= #default_notebook or not closed then
+        vim.notify("Could not write notebook: " .. (write_err or close_err or "incomplete write"), vim.log.levels.ERROR)
+        return
+    end
+    vim.cmd.edit(vim.fn.fnameescape(path))
 end
 
 vim.api.nvim_create_user_command("NewNotebook", function(opts)
