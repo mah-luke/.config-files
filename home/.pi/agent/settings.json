@@ -1,12 +1,13 @@
 {
   "lastChangelogVersion": "1.10.0",
-  "defaultProvider": "openai-codex",
-  "defaultModel": "gpt-6.1-terra",
+  "defaultProvider": "devin",
+  "defaultModel": "gpt-6-2-sol",
   "extensions": [
     "-extensions/gondolin/index.ts"
   ],
   "packages": [
-    "npm:@buyong/pi-devin"
+    "npm:@buyong/pi-devin",
+    "npm:pi-web-access"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@buyong/pi-devin\",\"scope\":\"user\"}": "0.1.19"
