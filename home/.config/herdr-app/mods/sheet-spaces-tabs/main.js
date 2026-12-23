@@ -11,8 +11,9 @@ export default class SpacesAndTabs extends View {
     if (!checking()) cx.spawn(async () => {
       for (;;) {
         const command = await nextCommand();
-        if (command === "agent-group-next" || command === "agent-group-prev") {
-          this.agentList?.goGroup(command === "agent-group-next" ? 1 : -1);
+        const agentNav = /^(agent(?:-group)?)-(next|prev)$/.exec(command);
+        if (agentNav) {
+          this.agentList?.navigate(agentNav[2] === "next" ? 1 : -1, agentNav[1] === "agent-group");
           continue;
         }
         if (command === "fold-agent" || command === "fold-agent-group") {

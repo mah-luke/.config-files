@@ -27,13 +27,11 @@ function spaceLocations(sp, ps) {
   return { spaceByTab, locations };
 }
 const RAIL_CELL = 32;
-const FOLDED_WORKSPACES = "dotfiles.spaces.folded-workspaces";
 const FOLDED_SPLITS = "dotfiles.spaces.folded-splits";
 export const EXPANDED_WORKSPACES = "dotfiles.spaces.expanded-workspaces";
 // A space's name and its git tail never shrink below this, so a short one ("api")
 // stays readable instead of turning into an ellipsis next to a long branch.
 const SIDE_MIN = 48;
-const workspaceFoldKey = expanded => Array.isArray(expanded) ? EXPANDED_WORKSPACES : FOLDED_WORKSPACES;
 function toggleFold(key, id) {
   const choices = new Set(shared(key) ?? []);
   if (choices.has(id)) choices.delete(id);
@@ -434,14 +432,12 @@ export class SpaceList {
   foldSelection(preferTab) {
     const space = spaces().find(s => s.active);
     if (!space) return;
-    const expanded = shared(EXPANDED_WORKSPACES);
-    const key = workspaceFoldKey(expanded);
-    const folded = (shared(key) ?? []).includes(space.id) !== Array.isArray(expanded);
+    const expanded = (shared(EXPANDED_WORKSPACES) ?? []).includes(space.id);
     const tab = space.tabs.find(tab => tab.active);
-    if (preferTab && !folded && tab && panes().filter(pane => pane.tab === tab.id).length > 1) {
+    if (preferTab && expanded && tab && panes().filter(pane => pane.tab === tab.id).length > 1) {
       toggleFold(FOLDED_SPLITS, tab.id);
     } else {
-      toggleFold(key, space.id);
+      toggleFold(EXPANDED_WORKSPACES, space.id);
     }
   }
 
@@ -451,9 +447,7 @@ export class SpaceList {
     const rows = this.ordered(sp, ms, ps);
     const fromIndex = this.pressed === null ? -1 : sp.findIndex(s => s.id === this.pressed);
     const activeTab = sp.find(s => s.active)?.tabs.find(tab => tab.active)?.id;
-    const expandedWorkspaces = shared(EXPANDED_WORKSPACES);
-    const foldedByDefault = Array.isArray(expandedWorkspaces);
-    const workspaceChoices = new Set(foldedByDefault ? expandedWorkspaces : shared(FOLDED_WORKSPACES) ?? []);
+    const expandedWorkspaces = new Set(shared(EXPANDED_WORKSPACES) ?? []);
     const foldedTabs = new Set(shared(FOLDED_SPLITS) ?? []);
     const panesByTab = new Map();
     const workingTabs = new Set();
@@ -472,7 +466,7 @@ export class SpaceList {
           items.push(this.compact(r, t, markFill(t, color)));
           continue;
         }
-        const folded = workspaceChoices.has(r.w.id) !== foldedByDefault;
+        const folded = !expandedWorkspaces.has(r.w.id);
         items.push(this.row(r, t, colorFill(t, color), fromIndex, sp, folded));
         if (folded) continue;
         for (const tab of r.w.tabs) {
@@ -750,7 +744,7 @@ export class SpaceList {
             .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
             .on_click((_e, cx) => {
               cx.stop_propagation();
-              toggleFold(workspaceFoldKey(shared(EXPANDED_WORKSPACES)), w.id);
+              toggleFold(EXPANDED_WORKSPACES, w.id);
             })
             .child(svg(`mods/workspace-chrome/chevron-${folded ? "right" : "down"}.svg`).size(11))),
       );
