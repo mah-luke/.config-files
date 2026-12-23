@@ -11,6 +11,9 @@
       "helpers": "show"
     }
   },
+  "worktrees": {
+    "directory": "~/repos/worktrees/"
+  },
   "zoom": 1,
   "sounds": {
     "enabled": true

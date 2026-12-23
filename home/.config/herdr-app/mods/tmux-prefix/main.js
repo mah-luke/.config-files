@@ -1,5 +1,5 @@
 import { View, div } from "gpui-kit";
-import { agents, checking, closeOverlay, exec, focused, hc, layout, nextCommand, notify, openOverlay, panes, props, run, setShared, shared, spaces, terminals, theme } from "herdr";
+import { agents, checking, closeOverlay, exec, focused, hc, layout, layoutOptions, nextCommand, notify, openOverlay, panes, props, run, setShared, shared, spaces, terminals, theme, window } from "herdr";
 
 // Keep the prefix bindings aligned with home/.config/tmux/tmux.conf.
 const bindings = new Map([
@@ -139,6 +139,32 @@ function navigate_agent_group(step) {
     if (next !== current) run("agent.focus", { terminal: groups.get(order[next])[0].address });
 }
 
+function toggle_sidebar() {
+    const name = shared("layout");
+    if (name === "main-lazygit") {
+        run("sheet-workspace-tabs.toggle-sidebar");
+        return;
+    }
+
+    const sidebar = layout()?.children?.find(node => node.id === "sidebar");
+    if (!sidebar) return;
+    const id = sidebar.id;
+    if (name !== "main" || layoutOptions().sidebar_button === "hide") {
+        run("layout.toggle", { id });
+        return;
+    }
+
+    const width = sidebar.size?.px ?? 268;
+    const width_key = JSON.stringify(["sidebar.width", name]);
+    if (sidebar.hidden || width < 160) {
+        run("layout.resize", { id, px: width >= 160 ? width : shared(width_key) ?? 268 });
+        if (sidebar.hidden) run("layout.show", { id });
+    } else {
+        setShared(width_key, width);
+        run("layout.resize", { id, px: window()?.platform === "macos" ? 76 : 44 });
+    }
+}
+
 function move_focus(direction, from_sidebar) {
     if (from_sidebar) {
         run(`sheet-spaces-tabs.move-${direction}`);
@@ -228,16 +254,38 @@ export default class TmuxPrefix extends View {
             .catch((error) => notify({ title: "Could not open Kitty", body: String(error), level: "error" }));
     }
 
+    open_worktree() {
+        const target = focused();
+        const all_spaces = spaces();
+        const space = all_spaces.find((item) => item.id === target?.space) ?? all_spaces.find((item) => item.active);
+        closeOverlay(props().overlay);
+        if (!space) {
+            notify({ title: "Select a Git workspace to create a worktree", level: "warning" });
+            return;
+        }
+
+        openOverlay({
+            mod: "worktree",
+            kind: "dialog",
+            width: 460,
+            height: 280,
+            props: { space: space.id, folder: target?.space === space.id ? target.cwd : space.folder, action: "new" },
+        });
+    }
+
     async open_lazygit() {
+        if (this.launching_lazygit) return;
+        const overlay = props().overlay;
         const target = focused();
         const space = spaces().find((item) => item.id === target?.space);
         const folder = target?.cwd || space?.folder;
-        closeOverlay(props().overlay);
         if (!folder) {
+            closeOverlay(overlay);
             notify({ title: "Focus a terminal or workspace to open LazyGit", level: "warning" });
             return;
         }
 
+        this.launching_lazygit = true;
         const label = "dotfiles.lazygit-popout";
         const key = JSON.stringify([space?.id, folder]);
         try {
@@ -251,6 +299,8 @@ export default class TmuxPrefix extends View {
                 address = JSON.parse(result.stdout).address;
                 if (!address) throw new Error("Herdr did not return a terminal address");
             }
+            // Closing the prefix tears down the mod, so keep it alive until hc returns.
+            closeOverlay(overlay);
             openOverlay({
                 kind: "dialog",
                 width: 0.95,
@@ -264,6 +314,7 @@ export default class TmuxPrefix extends View {
                 },
             });
         } catch (error) {
+            closeOverlay(overlay);
             notify({ title: "Could not open LazyGit", body: String(error), level: "error" });
         }
     }
@@ -287,8 +338,7 @@ export default class TmuxPrefix extends View {
                 return;
             }
             if (input === "b") {
-                if (shared("layout") === "main-lazygit") run("sheet-workspace-tabs.toggle-sidebar");
-                else if (layout()?.children?.some(node => node.id === "sidebar")) run("layout.toggle", { id: "sidebar" });
+                toggle_sidebar();
                 return;
             }
             if (input === "f") {
@@ -328,7 +378,15 @@ export default class TmuxPrefix extends View {
             this.open_lazygit();
             return;
         }
+        if (modifiers.shift && key.toLowerCase() === "n") {
+            this.open_worktree();
+            return;
+        }
         closeOverlay(props().overlay);
+        if (input === "b") {
+            toggle_sidebar();
+            return;
+        }
         if ((input === "g" || input === "e") && !modifiers.shift && shared("layout") === "main-lazygit") {
             const space = focused()?.space;
             if (space) setShared("dotfiles.sidebar.toggle", { space, panel: input === "g" ? "changes" : "files" });
@@ -377,6 +435,7 @@ export default class TmuxPrefix extends View {
             .child(div().child("w  Tabs     a  Agents     c  New tab     1–9  Select tab"))
             .child(div().child("g  LazyGit panel     Shift+G  LazyGit popout"))
             .child(div().child("e  nvim     q  Open Kitty + tmux"))
+            .child(div().child("b  Toggle sidebar     Shift+N  New worktree"))
             .child(div().text_color(colors.muted).child("Esc  Cancel     Ctrl+Space  Send to terminal"));
     }
 }

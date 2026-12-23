@@ -33,6 +33,8 @@ is installed by the `home` Stow package; `herdr-app` still opens the main window
 
 ### Desktop keybindings
 
+The Herdr desktop leader is **Ctrl+Space**.
+
 | After Ctrl+Space | Desktop action |
 |---|---|
 | `h`, `j`, `k`, `l` | Move focus left, down, up, or right, including into the sidebars |
@@ -41,6 +43,8 @@ is installed by the `home` Stow package; `herdr-app` still opens the main window
 | `-` or `%` | Split right in the current directory |
 | `"` | Split down in the current directory |
 | `c` | Open a tab in the current directory |
+| `b` | Fold or unfold the left sidebar |
+| `Shift+N` | Open the New worktree dialog for the current Git repository |
 | `1`–`9`, `n`, `p` | Select a numbered tab, the next tab, or the previous tab |
 | `f`, `z` | Open the tab picker or toggle pane zoom |
 | `g` | Toggle the LazyGit panel and focus it when opening |
@@ -48,6 +52,8 @@ is installed by the `home` Stow package; `herdr-app` still opens the main window
 | `e` | Toggle the nvim panel and focus it when opening |
 | `q` | Open Kitty running tmux in the focused local terminal's directory |
 | `Ctrl+Space`, `Esc` | Send a literal Ctrl+Space or cancel the prefix |
+
+New worktrees are created under `~/repos/worktrees/<repo>/<branch>/`.
 
 In either navigation mode, press `b` to fold or reopen the left sidebar.
 In **Herdr with lazygit**, press `f` to fold or unfold the current selection:
