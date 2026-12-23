@@ -11,6 +11,7 @@ const resolvedLabel = "dotfiles.resolved";
 // Keep the existing key so previously archived resolutions remain visible.
 const historyKey = "agents.resolvedHistory";
 export const groupedBySpace = () => shared("agents.sort") === "grouped";
+const standalone = group => group.members.length === 1 && !group.archived.length;
 
 // Keep the same title rules as the shipped Agents list.
 const clean = s => (s ?? "").replace(/^(?:\[ [!.] \] |[✋⏳]\uFE0F?(?=\s)|(?!(?:\p{Emoji}\uFE0F|[#*]\u20E3))[^\p{L}\p{N}\p{Ps}\p{Pi}\p{Emoji_Presentation}])+/u, "").trim();
@@ -106,7 +107,8 @@ function reviewWorktreeRemoval(spaceId) {
 export class AgentList {
   constructor(cx, persist) {
     this.persist = persist;
-    this.folded = new Set();
+    this.expandedGroups = new Set();
+    this.foldedSections = new Set();
     this.pendingPins = new Map();
     this.writingPins = new Set();
     this.writingResolutions = new Set();
@@ -220,9 +222,9 @@ export class AgentList {
         this.helpers.get(agent.address).some(k => k.terminal.address === address)));
   }
 
-  toggleGroup(id, cx) {
-    if (this.folded.has(id)) this.folded.delete(id);
-    else this.folded.add(id);
+  toggle(set, id, cx) {
+    if (set.has(id)) set.delete(id);
+    else set.add(id);
     cx.notify();
   }
 
@@ -240,20 +242,30 @@ export class AgentList {
     if (!group) return;
     const helpers = this.helpers.get(address);
     const isGroupMember = group.members.some(({ agent }) => agent.address === address);
-    if (!preferGroup && isGroupMember && !this.folded.has(group.id) && helpers?.length) {
+    const single = standalone(group);
+    if (!preferGroup && isGroupMember && (single || this.expandedGroups.has(group.id)) && helpers?.length) {
       if (!helpers.some(k => k.status === "blocked")) this.toggleHelpers(address, cx);
-    } else {
-      this.toggleGroup(group.id, cx);
+    } else if (!single) {
+      this.toggle(this.expandedGroups, group.id, cx);
     }
   }
 
-  goGroup(step) {
+  navigate(step, byGroup) {
     const groups = this.groups ?? [];
-    if (!groups.length) return;
+    // Group folds hide rows but leave the agents in navigation order.
+    const entries = byGroup ? groups.map(group => group.members)
+      : groups.flatMap(group => group.members.map(member => [member]));
+    if (!entries.length) return;
+
     const view = focused();
-    const current = groups.indexOf(this.groupForSelection(view?.agent ?? view?.terminal));
-    const next = current < 0 ? (step > 0 ? 0 : groups.length - 1) : (current + step + groups.length) % groups.length;
-    if (next !== current) run("agent.focus", { terminal: groups[next].members[0].agent.address });
+    const address = view?.agent ?? view?.terminal;
+    let current = entries.findIndex(entry => entry.some(({ agent }) => agent.address === address));
+    if (current < 0) {
+      current = entries.findIndex(entry => entry.some(({ agent }) =>
+        this.helpers.get(agent.address)?.some(k => k.terminal.address === address)));
+    }
+    const next = current < 0 ? (step > 0 ? 0 : entries.length - 1) : (current + step + entries.length) % entries.length;
+    if (next !== current) run("agent.focus", { terminal: entries[next][0].agent.address });
   }
 
   toggleResolved(address, resolved, cx, archived = false) {
@@ -271,7 +283,7 @@ export class AgentList {
           this.history.set(address, { ...previous, resolved: !resolved });
           this.saveHistory();
         }
-        if (!resolved) this.folded.delete("resolved");
+        if (!resolved) this.foldedSections.delete("resolved");
         this.hovered = null;
       } catch (error) {
         notify({ title: "Could not update session resolution", body: String(error), level: "error" });
@@ -529,11 +541,29 @@ export class AgentList {
 
     const focus = focused();
     const shown = focus?.agent ?? focus?.terminal;
+    const selectedGroup = shown ? this.groupForSelection(shown) : null;
     const helperInk = workspaceInk(focus?.space);
     const choices = helperChoices();
-    const toggle = id => (_e, cx) => this.toggleGroup(id, cx);
-    const renderGroup = ({ id, machine, space, workspace, spaceName, members, archived }) => {
-      const open = !this.folded.has(id);
+    const renderMember = (item, workspace) => {
+      const { agent: a } = item;
+      const kids = helpers.get(a.address);
+      const forced = kids.some(k => k.status === "blocked");
+      // Until the person chooses, the layout's option decides; a helper that needs you always shows.
+      const folded = (choices[a.address] ?? layoutOptions().helpers === "folded") && !forced;
+      const cwd = dirs.get(a.address);
+      return [this.row(t, item, titles.get(a.address), cwd, workspace?.folder, kids, now, folded, forced, workspaceInk(a.space)),
+        ...(folded ? [] : kids.map(k => {
+          const address = k.terminal.address;
+          const dir = dirs.get(address);
+          const showPath = Boolean(dir) && (dir !== cwd || machineOf(address) !== machineOf(a.address));
+          return this.subRow(t, a.address, k, dir, pathColor(agentSpaces.get(address) ?? a.space), showPath, shown, listed, helperInk);
+        }))];
+    };
+    const renderGroup = group => {
+      const { id, machine, space, workspace, spaceName, members, archived } = group;
+      if (standalone(group)) return renderMember(members[0], workspace);
+      const open = this.expandedGroups.has(id);
+      const selected = !open && selectedGroup?.id === id;
       const name = workspace?.name || spaceName || space || "Workspace unavailable";
       const state = members.reduce((highest, item) =>
         !item.resolved && urgency(item.state) > urgency(highest) ? item.state : highest, null);
@@ -542,34 +572,27 @@ export class AgentList {
         .when(Boolean(machine), el => el.child(div().flex_none().text_size(10).text_color(t.dim).child(machine)))
         .when(Boolean(state), el => el.child(mark(t, state, true)))
         .child(div().flex_none().text_color(t.dim).child(String(members.length + archived.length)))
-        .rounded(7).hover(s => s.bg(t.hover)).cursor_pointer()
+        .rounded(7).cursor_pointer()
+        .when(selected, el => el.bg(t.selected))
+        .when(!selected, el => el.hover(s => s.bg(t.hover)))
         .tooltip([...new Set([name, machine, workspace?.folder].filter(Boolean))].join(" · "))
-        .on_click(toggle(id))
+        .on_click((_e, cx) => this.toggle(this.expandedGroups, id, cx))
         .child(svg(`mods/workspace-chrome/chevron-${open ? "down" : "right"}.svg`).size(13).flex_none().text_color(t.dim));
       if (!open) return [header];
-      const renderMember = item => {
-        const { agent: a } = item;
-        const kids = helpers.get(a.address);
-        const forced = kids.some(k => k.status === "blocked");
-        // Until the person chooses, the layout's option decides; a helper that needs you always shows.
-        const folded = (choices[a.address] ?? layoutOptions().helpers === "folded") && !forced;
-        const cwd = dirs.get(a.address);
-        return [this.row(t, item, titles.get(a.address), cwd, workspace?.folder, kids, now, folded, forced, workspaceInk(a.space)),
-          ...(folded ? [] : kids.map(k => {
-            const address = k.terminal.address;
-            const dir = dirs.get(address);
-            const showPath = Boolean(dir) && (dir !== cwd || machineOf(address) !== machineOf(a.address));
-            return this.subRow(t, a.address, k, dir, pathColor(agentSpaces.get(address) ?? a.space), showPath, shown, listed, helperInk);
-          }))];
-      };
-      return [header, ...members.flatMap(renderMember), ...archived.map(entry => this.historyRow(t, entry))];
+      return [header, v_flex().flex_none().min_w(0).pl(16)
+        .children(members.flatMap(item => renderMember(item, workspace)))
+        .children(archived.map(entry => this.historyRow(t, entry)))];
     };
     const renderSection = (id, title, color, groups) => {
       if (!groups.size) return [];
-      const open = !this.folded.has(id);
+      const open = !this.foldedSections.has(id);
       const count = [...groups.values()].reduce((total, group) => total + group.members.length + group.archived.length, 0);
+      const selected = !open && groups.has(selectedGroup?.id);
       const header = h_flex().id(`agent-section-${id}`).mt(6).h(26).px(8).gap(7).flex_none().items_center().rounded(7)
-        .text_size(11.5).text_color(t.dim).hover(s => s.bg(t.hover)).cursor_pointer().on_click(toggle(id))
+        .text_size(11.5).text_color(t.dim).cursor_pointer()
+        .on_click((_e, cx) => this.toggle(this.foldedSections, id, cx))
+        .when(selected, el => el.bg(t.selected))
+        .when(!selected, el => el.hover(s => s.bg(t.hover)))
         .child(div().font_medium().text_color(color).child(title))
         .child(String(count)).child(div().flex_1())
         .child(svg(`mods/workspace-chrome/chevron-${open ? "down" : "right"}.svg`).size(13));

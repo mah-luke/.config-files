@@ -38,8 +38,8 @@ The Herdr desktop leader is **Ctrl+Space**.
 | After Ctrl+Space | Desktop action |
 |---|---|
 | `h`, `j`, `k`, `l` | Move focus left, down, up, or right, including into the sidebars |
-| `w` | Navigate in sidebar order. Use `k` or `j` for the previous or next tab or visible split pane, and `h` or `l` for the previous or next workspace. Press `Esc` or `Enter` to exit. |
-| `a` | Navigate agents in sidebar order. Use `k` or `j` for the previous or next agent, and `h` or `l` to jump to the previous or next working-directory group. Press `Esc` or `Enter` to exit. |
+| `w` | Navigate Spaces in sidebar order. Use `k` or `j` for the previous or next workspace, and `h` or `l` for the previous or next tab or pane. At a workspace boundary, `h` moves to the last entry of the previous workspace and `l` moves to the first entry of the next workspace. Press `Esc` or `Enter` to exit. |
+| `a` | Navigate Agents in sidebar order. Use `k` or `j` for the previous or next group, and `h` or `l` for the previous or next agent, even in folded groups. At a group boundary, `h` moves to the last agent of the previous group and `l` moves to the first agent of the next group. Press `Esc` or `Enter` to exit. |
 | `-` or `%` | Split right in the current directory |
 | `"` | Split down in the current directory |
 | `c` | Open a tab in the current directory |
@@ -57,10 +57,12 @@ New worktrees are created under `~/repos/worktrees/<repo>/<branch>/`.
 
 In either navigation mode, press `b` to fold or reopen the left sidebar.
 In **Herdr with lazygit**, press `f` to fold or unfold the current selection:
-after `h` or `l`, it toggles the workspace or agent group; after `j` or `k`,
-it toggles the split tab's pane rows or the agent's helpers when available,
-otherwise it toggles the enclosing workspace or group. Helpers that need
-you stay shown when their agent row is visible. Outside navigation mode,
+in Spaces, `j` or `k` selects the workspace for folding, and `h` or `l`
+selects the current split tab when its pane rows are available (otherwise
+`f` toggles the workspace). In Agents, `j` or `k` selects the agent group
+for folding, and `h` or `l` selects the agent's helpers when available
+(otherwise `f` toggles the group, if there is one). Helpers that need you
+stay shown when their agent row is visible. Outside navigation mode,
 `Ctrl+Space`, then `f`, still opens the tab picker.
 
 Herdr reloads its config files live, so there is no reload shortcut. The GUI
@@ -97,9 +99,9 @@ individual split panes.
 
 The expanded **Spaces** sidebar shows each workspace's tabs underneath it.
 Workspace titles use their assigned colors instead of separate color badges.
-Click the chevron beside a workspace to hide or show its tabs and panes.
-Herdr remembers the fold, and sidebar keyboard navigation treats a folded
-workspace as one entry.
+Workspaces start folded. Click the chevron beside a workspace to show or
+hide its tabs and panes. Herdr remembers the choice, but `h` and `l` still
+visit tabs and panes in a folded workspace without unfolding it.
 Click a tab to switch to it.
 Split tab headers show a pane count and a status-colored icon for each pane,
 without session or command names. Explicit tab names still appear.
@@ -127,9 +129,13 @@ the Pi session name, or the directory name if the session is unnamed.
 In the expanded **Agents** list, agents in the same Herdr workspace share one
 heading, even if their working directories or statuses differ. Different
 workspaces stay separate even if they use the same directory.
-Click a workspace heading to fold the group. Pinning an agent moves its
-workspace group to the top. Hover over an agent for its full path, harness,
-and status.
+Agent workspace groups start folded. A workspace with just one agent row
+shows that row directly, without a group heading. Click a heading to
+unfold or fold the group; its rows are indented beneath it. If the focused
+agent is in a folded group, the heading is highlighted instead of the
+agent row. Pinning
+an agent moves its workspace group to the top. Hover over an agent for its
+full path, harness, and status.
 Click its checkmark to move the session to the **Resolved** section at the
 bottom. That section also groups live and archived sessions by workspace.
 Finishing a turn does not resolve the session. Click the checkmark again to

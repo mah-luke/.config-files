@@ -31,64 +31,61 @@ const navigation_bindings = new Map([
 function navigate_sidebar(step, by_workspace) {
     const all_spaces = spaces();
     const active_space = all_spaces.find((space) => space.active);
-    const active_tab = active_space?.tabs.find((tab) => tab.active);
     // The Spaces sidebar lists local workspaces first, then remote machines by name.
     const machines = [...new Set(all_spaces.map((space) => space.machine).filter(Boolean))].sort();
     const ordered_spaces = [null, ...machines].flatMap((machine) =>
         all_spaces.filter((space) => (space.machine ?? null) === machine),
     );
-    const sidebar = shared("layout") === "main-lazygit" && layout()?.children?.find(node => node.id === "sidebar");
-    if (!by_workspace && sidebar && !sidebar.hidden && (sidebar.size?.px ?? 268) >= 160) {
-        navigate_sidebar_panes(ordered_spaces, active_space?.id, active_tab?.id, step);
+    if (!ordered_spaces.length) return;
+    if (!by_workspace) {
+        navigate_workspace_tabs(ordered_spaces, active_space, step);
         return;
     }
-    const entries = by_workspace ? ordered_spaces : ordered_spaces.flatMap((space) => space.tabs);
-    if (!entries.length) return;
 
-    const active = by_workspace ? active_space : active_tab;
-    const current = entries.findIndex((entry) => entry.id === active?.id);
+    const current = ordered_spaces.findIndex((space) => space.id === active_space?.id);
     const next = current < 0
-        ? (step > 0 ? 0 : entries.length - 1)
-        : (current + step + entries.length) % entries.length;
-    if (next !== current) run(by_workspace ? "space.select" : "tab.select", { id: entries[next].id });
+        ? (step > 0 ? 0 : ordered_spaces.length - 1)
+        : (current + step + ordered_spaces.length) % ordered_spaces.length;
+    if (next !== current) run("space.select", { id: ordered_spaces[next].id });
 }
 
-function navigate_sidebar_panes(workspaces, active_space, active_tab, step) {
-    const expanded_workspaces = shared("dotfiles.spaces.expanded-workspaces");
-    const folded_by_default = Array.isArray(expanded_workspaces);
-    const workspace_choices = new Set(folded_by_default ? expanded_workspaces : shared("dotfiles.spaces.folded-workspaces") ?? []);
-    const folded_tabs = new Set(shared("dotfiles.spaces.folded-splits") ?? []);
+function navigate_workspace_tabs(workspaces, active_space, step) {
+    const sidebar = shared("layout") === "main-lazygit" && layout()?.children?.find(node => node.id === "sidebar");
+    const show_panes = sidebar && !sidebar.hidden && (sidebar.size?.px ?? 268) >= 160;
+    const folded_tabs = new Set(show_panes ? shared("dotfiles.spaces.folded-splits") ?? [] : []);
     const pane_ids = new Map();
-    for (const pane of panes()) {
+    for (const pane of show_panes ? panes() : []) {
         if (!pane_ids.has(pane.tab)) pane_ids.set(pane.tab, []);
         pane_ids.get(pane.tab).push(pane.pane);
     }
-    const entries = workspaces.flatMap(space => workspace_choices.has(space.id) !== folded_by_default ? [{ space: space.id }]
-        : space.tabs.flatMap(({ id }) => {
-            const children = pane_ids.get(id);
-            return children?.length > 1 && !folded_tabs.has(id)
-                ? children.map(pane => ({ tab: id, pane }))
-                : [{ tab: id }];
-        }));
+    // Workspace folds only hide rows; they do not remove navigation targets.
+    const entries = workspaces.flatMap(space => space.tabs.flatMap(({ id }) => {
+        const entry = { space: space.id, tab: id };
+        const children = pane_ids.get(id);
+        return children?.length > 1 && !folded_tabs.has(id)
+            ? children.map(pane => ({ ...entry, pane }))
+            : [entry];
+    }));
     if (!entries.length) return;
 
+    const active_tab = active_space?.tabs.find(tab => tab.active)?.id;
     const active_pane = focused()?.pane;
-    const current = entries.findIndex(entry => entry.space ? entry.space === active_space
-        : entry.tab === active_tab && (!entry.pane || entry.pane === active_pane));
+    const current = entries.findIndex(entry => entry.tab === active_tab && (!entry.pane || entry.pane === active_pane));
     if (current >= 0 && entries.length === 1) return;
-    const candidates = current >= 0 ? entries : entries.filter(entry => entry.tab && entry.tab === active_tab);
+    const candidates = current >= 0 ? entries : entries.filter(entry =>
+        active_tab ? entry.tab === active_tab : entry.space === active_space?.id);
     const next = current >= 0
         ? entries[(current + step + entries.length) % entries.length]
         : (step > 0 ? candidates[0] ?? entries[0] : candidates.at(-1) ?? entries.at(-1));
-    if (next.space) run("space.select", { id: next.space });
-    else if (next.pane) run("pane.focus", { pane: next.pane });
+    if (next.pane) run("pane.focus", { pane: next.pane });
     else run("tab.select", { id: next.tab });
 }
 
-function navigate_agent_group(step) {
+function navigate_agents(step, by_group) {
     if (shared("layout") === "main-lazygit" &&
         layout()?.children?.some(node => node.id === "sidebar" && !node.hidden)) {
-        run(step > 0 ? "sheet-spaces-tabs.agent-group-next" : "sheet-spaces-tabs.agent-group-prev");
+        const target = by_group ? "agent-group" : "agent";
+        run(`sheet-spaces-tabs.${target}-${step > 0 ? "next" : "prev"}`);
         return;
     }
 
@@ -130,13 +127,15 @@ function navigate_agent_group(step) {
 
     const view = focused();
     const address = view?.agent ?? view?.terminal;
-    const group_of = (matches) => order.findIndex((group) => groups.get(group).some(matches));
-    let current = group_of((agent) => agent.address === address);
+    const entries = by_group ? order.map(group => groups.get(group))
+        : order.flatMap(group => groups.get(group).map(agent => [agent]));
+    let current = entries.findIndex(entry => entry.some(agent => agent.address === address));
     if (current < 0) {
-        current = group_of((agent) => families.get(agent.address).some((child) => child.address === address));
+        current = entries.findIndex(entry => entry.some(agent =>
+            families.get(agent.address).some(child => child.address === address)));
     }
-    const next = current < 0 ? (step > 0 ? 0 : order.length - 1) : (current + step + order.length) % order.length;
-    if (next !== current) run("agent.focus", { terminal: groups.get(order[next])[0].address });
+    const next = current < 0 ? (step > 0 ? 0 : entries.length - 1) : (current + step + entries.length) % entries.length;
+    if (next !== current) run("agent.focus", { terminal: entries[next][0].address });
 }
 
 function toggle_sidebar() {
@@ -192,7 +191,7 @@ function move_focus(direction, from_sidebar) {
 export default class TmuxPrefix extends View {
     init(_props, cx) {
         this.navigation = props()?.selection ?? null;
-        this.selection_is_group = this.navigation === "tabs";
+        this.selection_is_group = this.navigation !== null;
         this.handle = cx.focus_handle();
         this.handle.focus();
         if (checking()) return;
@@ -352,20 +351,16 @@ export default class TmuxPrefix extends View {
             }
             const step = navigation_bindings.get(input);
             if (step) {
-                const jump = input === "h" || input === "l";
-                this.selection_is_group = jump;
-                if (this.navigation === "agents") {
-                    if (jump) navigate_agent_group(step);
-                    else run(step < 0 ? "agent.prev" : "agent.next");
-                } else {
-                    navigate_sidebar(step, jump);
-                }
+                const horizontal = input === "h" || input === "l";
+                this.selection_is_group = !horizontal;
+                if (this.navigation === "agents") navigate_agents(step, this.selection_is_group);
+                else navigate_sidebar(step, this.selection_is_group);
             }
             return;
         }
         if ((input === "a" || input === "w") && !modifiers.shift) {
             this.navigation = input === "a" ? "agents" : "tabs";
-            this.selection_is_group = this.navigation === "tabs";
+            this.selection_is_group = true;
             if (this.navigation === "tabs") this.show_pane_preview();
             cx.notify();
             return;
@@ -410,8 +405,8 @@ export default class TmuxPrefix extends View {
         if (this.navigation === "agents") {
             return panel
                 .child(div().font_semibold().child("Agent navigation"))
-                .child(div().child("k / j  Previous / next agent"))
-                .child(div().child("h / l  Previous / next agent group"))
+                .child(div().child("k / j  Previous / next agent group"))
+                .child(div().child("h / l  Previous / next agent (across groups)"))
                 .child(div().child("b  Toggle sidebar     f  Fold / unfold selection"))
                 .child(div().text_color(colors.muted).child("Esc / Enter  Exit"));
         }
@@ -423,8 +418,8 @@ export default class TmuxPrefix extends View {
             return panel
                 .child(div().font_semibold().child("Tab navigation"))
                 .child(div().truncate().child(label))
-                .child(div().child("k / j  Previous / next tab or pane"))
-                .child(div().child("h / l  Previous / next workspace"))
+                .child(div().child("k / j  Previous / next workspace"))
+                .child(div().child("h / l  Previous / next tab or pane (across workspaces)"))
                 .child(div().child("b  Toggle sidebar     f  Fold / unfold selection"))
                 .child(div().text_color(colors.muted).child("Esc / Enter  Exit"));
         }
