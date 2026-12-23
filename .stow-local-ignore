@@ -2,5 +2,5 @@
 
 \.git
 misc
-^/.*\.md
+^/(?!\.agents/).*\.md # allow markdown in .agents dir
 ^/.*\.org
