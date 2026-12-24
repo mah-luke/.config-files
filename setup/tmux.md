@@ -33,6 +33,8 @@ is installed by the `home` Stow package; `herdr-app` still opens the main window
 
 ### Desktop keybindings
 
+The Herdr desktop leader is **Ctrl+Space**.
+
 | After Ctrl+Space | Desktop action |
 |---|---|
 | `h`, `j`, `k`, `l` | Move focus left, down, up, or right, including into the sidebars |
@@ -41,6 +43,7 @@ is installed by the `home` Stow package; `herdr-app` still opens the main window
 | `-` or `%` | Split right in the current directory |
 | `"` | Split down in the current directory |
 | `c` | Open a tab in the current directory |
+| `b` | Fold or unfold the left sidebar |
 | `1`–`9`, `n`, `p` | Select a numbered tab, the next tab, or the previous tab |
 | `f`, `z` | Open the tab picker or toggle pane zoom |
 | `g` | Toggle the LazyGit panel and focus it when opening |

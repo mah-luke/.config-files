@@ -31,7 +31,7 @@ export default class SpacesAndTabs extends View {
         if (!this.focus.is_focused()) continue;
         if (command === "prefix" || command === "select") {
           const selection = command === "select" ? (this.agentList ? "agents" : "tabs") : null;
-          openOverlay({ mod: "tmux-prefix", kind: "popup", at: "top", offset: 48, width: 420, height: 144,
+          openOverlay({ mod: "tmux-prefix", kind: "popup", at: "top", offset: 48, width: 420, height: 168,
             props: { fromSidebar: true, selection } });
         } else if (command.startsWith("move-")) {
           run("pane.go", { direction: command.slice(5) });
