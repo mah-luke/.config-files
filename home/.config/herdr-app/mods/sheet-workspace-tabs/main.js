@@ -9,10 +9,30 @@ import { PaneHeader, workspaceColor } from "./pane-header.js";
 const TAB_HEIGHT = 35;
 const PANEL_CHOICE = "dotfiles.sidebar.selection";
 const WORKSPACE_LAYOUT = "main-lazygit";
+const PANEL_TERMINALS = new Map([["files", "nvim-terminal"], ["changes", "lazygit-terminal"]]);
 const paneFocus = root => findNode(root, "main")?.content?.pane?.focus;
 
 function shownPanel(panel, body) {
   return panel && !panel.hidden ? body?.active ?? null : null;
+}
+
+function updateFocusBorders(tree, { color, panelTerminal }, apply = false) {
+  const focus = paneFocus(tree);
+  let changed = Boolean(focus && color && focus.color !== color);
+  if (changed && apply) focus.color = color;
+  for (const id of PANEL_TERMINALS.values()) {
+    const block = findNode(tree, id);
+    if (!block) continue;
+    // Even an inactive focus border prevents Herdr from rounding the sheet's corners.
+    const border = id === panelTerminal && block.content?.terminal ? color : null;
+    const current = block.focus?.border;
+    if (border ? current?.color === border && current.width === 2 : !block.focus) continue;
+    changed = true;
+    if (!apply) continue;
+    if (border) block.focus = { border: { width: 2, color: border } };
+    else delete block.focus;
+  }
+  return changed;
 }
 
 export default class Tabs extends View {
@@ -46,8 +66,9 @@ export default class Tabs extends View {
   movePanelFocus(command) {
     const root = layout();
     const panel = shownPanel(findNode(root, "panel"), findNode(root, "panel-body"));
-    if (panel !== "files" && panel !== "changes") return;
-    const terminal = findNode(root, panel === "files" ? "nvim-terminal" : "lazygit-terminal")?.content?.terminal;
+    const id = PANEL_TERMINALS.get(panel);
+    if (!id) return;
+    const terminal = findNode(root, id)?.content?.terminal;
     if (!terminal) return;
 
     const target = focused();
@@ -171,26 +192,27 @@ export default class Tabs extends View {
     }
   }
 
-  syncPaneFocus(root, color, cx) {
+  syncFocusBorders(root, color, panel, target, cx) {
     if (checking() || shared("layout") !== WORKSPACE_LAYOUT) return;
-    this.paneFocusColor = color;
-    if (this.syncingPaneFocus || paneFocus(root)?.color === color) return;
-    this.syncingPaneFocus = true;
+    const id = PANEL_TERMINALS.get(panel);
+    const panelTerminal = target?.terminal && id && !target.pane &&
+      findNode(root, id)?.content?.terminal === target.terminal ? id : null;
+    this.focusBorders = { color, panelTerminal };
+    if (this.syncingFocusBorders || !updateFocusBorders(root, this.focusBorders)) return;
+    this.syncingFocusBorders = true;
     cx.spawn(async () => {
       try {
-        // Edit the authored field only; layout.set would also bake in saved clicks.
+        // Edit the authored fields only; layout.set would also bake in saved clicks.
         const path = `${appHome()}/layouts/${WORKSPACE_LAYOUT}.json`;
         const source = await readTextFile(path);
         if (!source || shared("layout") !== WORKSPACE_LAYOUT) return;
         const authored = JSON.parse(source);
-        const focus = paneFocus(authored);
-        if (!focus || focus.color === this.paneFocusColor) return;
-        focus.color = this.paneFocusColor;
+        if (!updateFocusBorders(authored, this.focusBorders, true)) return;
         await writeTextFile(path, JSON.stringify(authored, null, 2) + "\n", source);
       } catch (error) {
-        console.warn(`Could not update the pane focus color: ${error}`);
+        console.warn(`Could not update the focus borders: ${error}`);
       } finally {
-        this.syncingPaneFocus = false;
+        this.syncingFocusBorders = false;
       }
     });
   }
@@ -232,8 +254,8 @@ export default class Tabs extends View {
     const t = theme();
     if (this.paneHeader) return this.paneHeader.render(t);
     if (this.menu) return this.renderMenu(t);
-    const pane = focused()?.pane;
-    if (pane) this.lastPane = pane;
+    const target = focused();
+    if (target?.pane) this.lastPane = target.pane;
     const space = spaces().find(p => p.active);
     const color = workspaceColor(t, space?.id);
     const shown = space?.tabs ?? [];
@@ -241,7 +263,8 @@ export default class Tabs extends View {
     const selected = shown[active]?.id;
     const allPanes = panes();
     const root = layout(), sidebar = findNode(root, SIDEBAR.id), w = window();
-    if (space) this.syncPaneFocus(root, color, cx);
+    const panel = findNode(root, "panel"), body = findNode(root, "panel-body");
+    this.syncFocusBorders(root, space ? color : null, shownPanel(panel, body), target, cx);
     rememberWidth(root, sidebar);
     this.syncSidebar(sidebar);
     // With the sidebar gone the sheet would touch the window's edge: give it the same margin as on the right.
@@ -330,7 +353,6 @@ export default class Tabs extends View {
     const rect = PathBuilder.fill().move_to("0%", "0%").line_to("100%", "0%").line_to("100%", "100%").line_to("0%", "100%").close().build();
     const fade = side => div().absolute().top(0).h_full().w(36).when(side === "left", el => el.left(0)).when(side === "right", el => el.right(0))
       .child(globalThis.window.paint_path(rect, Background.linear_gradient(side === "left" ? 270 : 90, `${t.chrome}00`, t.chrome)).absolute().top(0).left(0).size_full());
-    const panel = findNode(root, "panel"), body = findNode(root, "panel-body");
     this.fitPanel(panel, rowWidth);
     this.syncPanel(space, panel, body, enabled);
     const panelButton = (id, label, icon) => {
