@@ -1,9 +1,9 @@
 // Workspace sidebar adapted from Herdr App 0.1.21's sheet-side mod (Apache-2.0; see ../LICENSE).
 import { View, div, image, svg } from "gpui-kit";
 import { h_flex, v_flex, ScrollHandle } from "gpui-base";
-import { agents, checking, layout, nextCommand, openOverlay, props, run, setShared, shared, spaces, theme, window } from "herdr";
+import { agents, checking, layout, nextCommand, openOverlay, props, run, shared, spaces, theme, window } from "herdr";
 import { AgentList, groupedBySpace } from "./agents.js";
-import { EXPANDED_WORKSPACES, SpaceList } from "./spaces.js";
+import { SpaceList } from "./spaces.js";
 
 export default class SpacesAndTabs extends View {
   init(_props, cx) {
@@ -22,10 +22,6 @@ export default class SpacesAndTabs extends View {
         }
         if (command === "fold-workspace" || command === "fold-tab") {
           this.list?.foldSelection(command === "fold-tab");
-          continue;
-        }
-        if (command.startsWith("expand-only:")) {
-          if (this.list) setShared(EXPANDED_WORKSPACES, command.slice("expand-only:".length).split(",").filter(Boolean));
           continue;
         }
         if (command === "focus") this.focus.focus();

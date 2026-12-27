@@ -8,8 +8,7 @@ from the user's current directory in Bash, passing the name as a single quoted
 argument to `new_worktree`. Use an existing local branch if present; otherwise
 branch from the current checkout's HEAD. Uncommitted edits stay in place unless
 explicitly asked to copy them. Use the running Herdr window, respecting the
-current `HERDR_APP_HOME` if set. Do not launch `herdr-here` or start another
-Herdr instance.
+current `HERDR_APP_HOME` if set. Do not start another Herdr instance.
 
 ```bash
 new_worktree() (

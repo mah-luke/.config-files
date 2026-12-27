@@ -32,4 +32,3 @@ home/.pi/agent/auth.json
 home/.pi/agent/models-store.json
 
 home/.local/bin/*
-!home/.local/bin/herdr-here

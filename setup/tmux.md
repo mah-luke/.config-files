@@ -7,29 +7,8 @@ the [Herdr desktop config](../home/.config/herdr-app). The desktop app reads
 `~/.config/herdr-app`, and the [Herdr TUI config](../home/.config/herdr/config.toml)
 is read by the TUI.
 
-### One Herdr window per project directory
-
-Run `herdr-here` from a project directory to open or raise its own Herdr App
-window. On first use it copies your desktop config (including keys, themes and
-mods) into a profile under `~/.config/herdr-here/` and uses **Herdr with lazygit**.
-Profiles are keyed by the resolved directory. They keep their own settings and
-view state; changes to the main config do not automatically update existing
-profiles. Spaces, tabs and terminals still belong to the same `hc` backend.
-
-Each launch expands the local spaces whose **saved workspace folder** matches
-`pwd -P`, selects one, and folds the rest. Running `cd` inside a pane does not
-change the saved folder. From a subdirectory the launcher uses the closest
-matching parent, without crossing a Git checkout or worktree boundary. If there
-is no match, it folds all spaces without creating one.
-
-To start a space rooted in the current directory, run `herdr-here --create`.
-This passes the physical directory to Herdr when it creates the space, and
-reuses an existing space if its saved folder already matches exactly. You can
-still unfold any space manually; the next launch reapplies the directory folds.
-
-On Hyprland, move the focused Herdr window to a desktop workspace with
-**Super+Shift+number** and switch desktops with **Super+number**. The launcher
-is installed by the `home` Stow package; `herdr-app` still opens the main window.
+Launch `herdr-app` to open the desktop window. Select **Herdr with lazygit**
+from Herdr's layout picker to use the custom Spaces, Agents, and tab UI.
 
 ### Desktop keybindings
 
