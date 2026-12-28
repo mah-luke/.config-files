@@ -21,6 +21,9 @@ More information, including installation instructions and examples, can be found
 ### Pi Coding Agent
 See the [Pi setup guide](setup/pi.md) for Devin inference inside sandbox-runtime.
 
+### Herdr Workspaces
+See the [Herdr workspace guide](setup/herdr-workspace.md) for worktree archives, restoration, and agent-driven resolution.
+
 ## Usage
 
 ### Deploying Your Configurations
