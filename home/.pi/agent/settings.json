@@ -8,7 +8,8 @@
   "packages": [
     "npm:@buyong/pi-devin",
     "npm:pi-web-access",
-    "https://github.com/ayghri/i-have-adhd"
+    "https://github.com/ayghri/i-have-adhd",
+    "npm:@dietrichgebert/ponytail"
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@buyong/pi-devin\",\"scope\":\"user\"}": "0.1.20",
