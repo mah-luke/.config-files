@@ -1,0 +1,10 @@
+**
+!.stow-local-ignore
+!home/
+!home/**
+home/**/onedrive-*
+home/**/*.target.wants
+home/**/lazy-lock.json
+home/**/tmp
+home/.config/tmux/plugins
+home/.config/shell/custom.sh
