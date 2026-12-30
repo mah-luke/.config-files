@@ -20,24 +20,24 @@ deploying the extension to pick it up in an open Pi session.
 
 ## Install and patch the provider
 
-If `@buyong/pi-devin` 0.1.19 is already installed, skip the install command.
+If `@buyong/pi-devin` 0.1.19, 0.1.20 or 0.1.21 is already installed, skip the
+install command.
 Run the patch on the host, from the dotfiles checkout:
 
 ```bash
-pi install npm:@buyong/pi-devin@0.1.19
+pi install npm:@buyong/pi-devin@0.1.20
 node setup/patch-pi-devin-proxy.mjs
 ```
 
-SRT sets `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY`, but `pi-devin` 0.1.19
-creates custom HTTP and HTTPS agents that ignore them. The patch adds
+SRT sets `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY`, but these `pi-devin`
+releases create custom HTTP and HTTPS agents that ignore them. The patch adds
 `proxyEnv: process.env` to both agents. `NODE_USE_ENV_PROXY=1` alone does
 not fix these custom agents. The profile already allows `server.codeium.com`,
 `api.devin.ai` and `app.devin.ai`; no direct network access is needed.
 
 The patch changes only the installed npm bundle under `~/.pi/agent/npm`;
 it also respects `PI_CODING_AGENT_DIR` if set. It is safe to rerun after a
-reinstall of 0.1.19 and refuses to edit other versions or an unexpected
-bundle. After upgrading, check whether the new release supports proxies
+reinstall and refuses to edit other versions or an unexpected bundle. After upgrading, check whether the new release supports proxies
 and run the smoke test before changing the patch. Restart Pi if it was
 running when you applied the patch.
 
